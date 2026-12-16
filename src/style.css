@@ -66,10 +66,24 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
   pointer-events: none;
 }
 
+.animated-dialog:not([data-position='anchored']) {
+  align-self: center;
+  margin-block: 0;
+}
+
+/* Flex sizing preserves the panel's content height in Safari. */
+.animated-dialog:not([data-position='anchored']):is([open], [data-closing]),
+.animated-dialog:not([data-position='anchored']) > .animated-dialog__layer,
+.animated-dialog:not([data-position='anchored']) > .animated-dialog__layer > div {
+  display: flex;
+  flex-direction: column;
+}
+
 .animated-dialog:not([data-position='anchored']) > .animated-dialog__layer,
 .animated-dialog:not([data-position='anchored']) > .animated-dialog__layer > div,
 .animated-dialog:not([data-position='anchored']) .animated-dialog__panel {
-  height: 100%;
+  flex: auto;
+  min-height: 0;
 }
 
 .animated-dialog__panel {
