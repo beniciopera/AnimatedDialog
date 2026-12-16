@@ -63,16 +63,17 @@ export function resolveAnchoredPlacement(options: {
   bounds: DialogRect
   trigger?: DialogRect
   preferredWidth: number
+  preferredHeight?: number
   naturalHeight: (width: number) => number
   usefulHeight: number
   rtl?: boolean
   previousSide?: Side
   preferredDirection?: PreferredDirection
 }): AnchoredPlacement {
-  const { bounds, preferredWidth, naturalHeight, usefulHeight, rtl, previousSide, preferredDirection } = options
+  const { bounds, preferredWidth, preferredHeight, naturalHeight, usefulHeight, rtl, previousSide, preferredDirection } = options
   const anchor = options.trigger && boundDialogRect(options.trigger, bounds)
-  const width = Math.min(bounds.width, Math.max(preferredWidth, anchor?.width ?? 0))
-  const desiredHeight = Math.max(naturalHeight(width), anchor?.height ?? 0)
+  const width = Math.min(bounds.width, preferredWidth)
+  const desiredHeight = preferredHeight ?? Math.max(naturalHeight(width), anchor?.height ?? 0)
 
   if (!anchor) {
     const height = Math.min(desiredHeight, bounds.height)
@@ -163,9 +164,8 @@ export function createAnchoredPosition(options: {
   let height = 0
   let width = -1
   let rem = 16
-  let preferredWidth = 480
   let padding: Edges = { left: 16, top: 16, right: 16, bottom: 16 }
-  let placed: AnchoredPlacement | undefined
+  let placed: (AnchoredPlacement & { fixedHeight: boolean }) | undefined
 
   function schedule() {
     if (!render || frame) return
@@ -268,38 +268,45 @@ export function createAnchoredPosition(options: {
   }
 
   function measure(keepPlacement = false) {
-    const origin = root.getBoundingClientRect()
     const viewport = viewportBounds()
     const current = readTrigger(viewport, !keepPlacement)
+    if (metrics) {
+      const anchorWidth = `${current?.visible.width ?? lastAnchor?.width ?? 0}px`
+      if (root.style.getPropertyValue('--animated-dialog-anchor-width') !== anchorWidth) {
+        root.style.setProperty('--animated-dialog-anchor-width', anchorWidth)
+      }
+    }
+    const origin = root.getBoundingClientRect()
     const relative = (rect: DialogRect) => dialogRect(rect.left - origin.left, rect.top - origin.top,
       rect.right - origin.left, rect.bottom - origin.top)
-    if (dirty && metrics) {
-      const style = getComputedStyle(metrics)
+    const style = metrics && getComputedStyle(metrics)
+    if (dirty && style) {
       padding = {
         left: parseFloat(style.paddingLeft), top: parseFloat(style.paddingTop),
         right: parseFloat(style.paddingRight), bottom: parseFloat(style.paddingBottom),
       }
       rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-      preferredWidth = parseFloat(getComputedStyle(metrics, '::before').width) || 30 * rem
     }
 
-    if (!metrics) {
+    if (!style) {
       dirty = false
       return { origin, current, placement: undefined }
     }
 
     if (current) lastAnchor = relative(current.visible)
     const view = relative(viewport)
-    const placement = keepPlacement && placed ? placed : resolveAnchoredPlacement({
-      bounds: insetViewport(view, padding), trigger: lastAnchor, preferredWidth,
-      usefulHeight: 12 * rem, rtl, previousSide, preferredDirection: getPreferredDirection(),
+    // The empty metrics box resolves inherited CSS sizing without the panel's content height.
+    const preferredHeight = parseFloat(style.height) || undefined
+    const nextPlacement = keepPlacement && placed ? placed : resolveAnchoredPlacement({
+      bounds: insetViewport(view, padding), trigger: lastAnchor, preferredWidth: origin.width, preferredHeight,
+      usefulHeight: preferredHeight ?? 12 * rem, rtl, previousSide, preferredDirection: getPreferredDirection(),
       naturalHeight(nextWidth) {
         if (dirty || nextWidth !== width) {
           const previousWidth = layer.style.width
           const heightProperty = '--animated-dialog-available-height'
           const previousHeight = layer.style.getPropertyValue(heightProperty)
           layer.style.width = `${nextWidth}px`
-          layer.style.setProperty(heightProperty, 'none')
+          layer.style.removeProperty(heightProperty)
           // Measure the unscaled content, including while the panel is animating.
           height = panel.offsetHeight
           layer.style.width = previousWidth
@@ -309,6 +316,7 @@ export function createAnchoredPosition(options: {
         return height
       },
     })
+    const placement = { ...nextPlacement, fixedHeight: keepPlacement && placed ? placed.fixedHeight : preferredHeight !== undefined }
     if (keepPlacement && dirty) width = -1
     dirty = false
     previousSide = placement.side
@@ -319,6 +327,7 @@ export function createAnchoredPosition(options: {
     if (!placement) return
 
     const { rect } = placement
+    if (placed?.fixedHeight !== placement.fixedHeight) layer.toggleAttribute('data-fixed-height', placement.fixedHeight)
     if (!placed || !sameDialogRect(placed.rect, rect)) {
       layer.style.left = `${rect.left}px`
       layer.style.top = `${rect.top}px`
@@ -334,13 +343,18 @@ export function createAnchoredPosition(options: {
     if (typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(invalidate)
       observer.observe(panel, { box: 'border-box' })
+      if (metrics) {
+        observer.observe(root, { box: 'border-box' })
+        observer.observe(metrics, { box: 'border-box' })
+      }
       if (trigger) observer.observe(trigger, { box: 'border-box' })
     }
     if (typeof MutationObserver !== 'undefined') {
       treeObserver = new MutationObserver(records => {
-        if (records.some(record => !root.contains(record.target))) invalidate()
+        if (records.some(record => !root.contains(record.target) || panel.contains(record.target))) invalidate()
       })
       treeObserver.observe(document.body, { childList: true, subtree: true })
+      if (metrics) treeObserver.observe(panel, { childList: true, characterData: true, subtree: true })
     }
     window.addEventListener('scroll', onScroll, { capture: true, passive: true })
     window.addEventListener('resize', invalidate, { passive: true })
@@ -360,6 +374,8 @@ export function createAnchoredPosition(options: {
     window.removeEventListener('resize', invalidate)
     window.visualViewport?.removeEventListener('resize', invalidate)
     window.visualViewport?.removeEventListener('scroll', onScroll)
+    if (metrics) root.style.removeProperty('--animated-dialog-anchor-width')
+    layer.removeAttribute('data-fixed-height')
     for (const property of ['left', 'top', 'width', '--animated-dialog-available-height']) {
       layer.style.removeProperty(property)
     }

@@ -22,7 +22,7 @@
  */
 import { interpolate } from 'motion-dom'
 import { clamp, cubicBezier } from 'motion-utils'
-import type { DialogRect, TriggerGeometry } from './anchored-position.js'
+import { dialogRect, type DialogRect, type TriggerGeometry } from './anchored-position.js'
 
 export type Geometry = {
   panel: DialogRect
@@ -33,7 +33,9 @@ export type Geometry = {
 const travelDuration = 0.6
 const maskDuration = 0.22
 const openingFade = { start: 0.04, end: 0.18 }
+const openingFocusEnd = 0.26
 const closingFade = { start: 0.15, end: 0.33 }
+const closingBlurEnd = 0.2
 const interruptedCloseSpeed = 0.6
 const keyframeStep = 0.004
 const buttonBlur = 3
@@ -54,13 +56,27 @@ const closingBlurEase = cubicBezier(0.37, 0.35, 0, 1)
 type Pose = { x: number; y: number; scaleX: number; scaleY: number }
 const rest: Pose = { x: 0, y: 0, scaleX: 1, scaleY: 1 }
 
-export function fitTo(bounds: DialogRect, target: DialogRect): Pose {
+export function fitTo(bounds: DialogRect, target: DialogRect, visible = bounds): Pose {
+  const scaleX = visible.width ? target.width / visible.width : 1
+  const scaleY = visible.height ? target.height / visible.height : 1
+  const offset = centerOffset(visible, target)
+  // The button scales around its full box, even if its visible center is clipped off-center.
+  const origin = centerOffset(bounds, visible)
   return {
-    x: target.left + target.width / 2 - bounds.left - bounds.width / 2,
-    y: target.top + target.height / 2 - bounds.top - bounds.height / 2,
-    scaleX: bounds.width ? target.width / bounds.width : 1,
-    scaleY: bounds.height ? target.height / bounds.height : 1,
+    x: offset.x + origin.x * (1 - scaleX),
+    y: offset.y + origin.y * (1 - scaleY),
+    scaleX,
+    scaleY,
   }
+}
+
+function interpolateRect(from: DialogRect, to: DialogRect, progress: number) {
+  return dialogRect(
+    from.left + (to.left - from.left) * progress,
+    from.top + (to.top - from.top) * progress,
+    from.right + (to.right - from.right) * progress,
+    from.bottom + (to.bottom - from.bottom) * progress,
+  )
 }
 
 function transform({ x, y, scaleX, scaleY }: Pose) {
@@ -73,15 +89,16 @@ export function readAppearance(element: HTMLElement, blur: number) {
 
 type Appearance = { pose: Pose; opacity: number; blur: number }
 export type DialogFrame = { panel: Appearance; backdrop: number; button?: Appearance }
+export type ButtonVisual = { element: HTMLDivElement; surface: HTMLElement; content: HTMLElement }
 type DialogTimeline = {
   opening: boolean
   duration: number
   travels: boolean
   geometry: Geometry
   panel: HTMLDivElement
-  panelFilter: string
+  blurLayer: HTMLDivElement
   backdrop: HTMLDivElement
-  button?: HTMLDivElement
+  button?: ButtonVisual
   sample: (time: number) => DialogFrame
 }
 
@@ -183,53 +200,55 @@ function blurFilter(radius: number, base = 'none') {
 export function createTimeline(
   opening: boolean,
   surface: HTMLDivElement,
+  panelLayer: HTMLDivElement,
   mask: HTMLDivElement,
   geometry: Geometry,
-  button?: HTMLDivElement,
+  button?: ButtonVisual,
 ): DialogTimeline {
-  const bounds = geometry.trigger?.visible
-  const travel = bounds && geometry.panel.width && geometry.panel.height ? fitTo(geometry.panel, bounds) : undefined
-  const { opacity: surfaceOpacity, filter: panelFilter } = getComputedStyle(surface)
+  const trigger = geometry.panel.width && geometry.panel.height ? geometry.trigger : undefined
+  const surfaceOpacity = Number(getComputedStyle(surface).opacity)
   const maskOpacity = Number(getComputedStyle(mask).opacity)
   const fade = opening ? openingFade : closingFade
-  const duration = travel ? (!opening && !button ? 0.7 : travelDuration) : maskDuration
+  const focusStart = button ? openingFade.start : 0
+  const focusEnd = button ? openingFocusEnd : openingFade.end
+  const duration = trigger ? (!opening && !button ? 0.7 : travelDuration) : maskDuration
+  // The outer layer keeps the exit blur at screen scale while the panel contracts.
+  const blurLayer = opening ? surface : panelLayer
 
   return {
-    opening, duration, travels: !!travel, geometry, panel: surface, panelFilter, backdrop: mask, button,
+    opening, duration, travels: !!trigger, geometry, panel: surface, blurLayer, backdrop: mask, button,
     sample(time) {
       const maskFade = progressAt(time, 0, maskDuration, quadraticInOut)
       const backdrop = maskOpacity * (opening ? maskFade : 1 - maskFade)
-      if (!travel) {
+      const exitBlur = opening ? 0 : progressAt(time, 0, closingBlurEnd, closingBlurEase) * panelBlur
+      if (!trigger) {
         return {
-          panel: { pose: rest, opacity: Number(surfaceOpacity) * (opening ? maskFade : 1 - maskFade), blur: 0 },
+          panel: { pose: rest, opacity: surfaceOpacity * (opening ? maskFade : 1 - maskFade), blur: exitBlur },
           backdrop,
           button: button && { pose: rest, opacity: 0, blur: 0 },
         }
       }
 
       const progress = progressAt(time, 0, travelDuration, travelEase)
-      const fit = opening ? 1 - progress : progress
+      const silhouette = interpolateRect(trigger.visible, geometry.panel, opening ? progress : 1 - progress)
       const crossfade = progressAt(time, fade.start, fade.end, quadraticInOut)
-      const scaleX = 1 + (travel.scaleX - 1) * fit
-      const scaleY = 1 + (travel.scaleY - 1) * fit
-      const surfaceBlur = opening ? 1 - progressAt(time, 0, openingFade.end, appearanceEase)
-        : progressAt(time, closingFade.start, closingFade.end, closingBlurEase)
+      const surfaceBlur = opening
+        ? (1 - progressAt(time, focusStart, focusEnd, appearanceEase)) * panelBlur
+        : exitBlur
       const surfaceFade = button ? (opening ? crossfade : 1 - crossfade)
         : (opening ? 1 : 1 - progressAt(time, 0, duration, appearanceEase))
       const panel = {
-        pose: { x: travel.x * fit, y: travel.y * fit, scaleX, scaleY },
-        opacity: Number(surfaceOpacity) * surfaceFade,
-        blur: surfaceBlur * panelBlur,
+        pose: fitTo(geometry.panel, silhouette),
+        opacity: surfaceOpacity * surfaceFade,
+        blur: surfaceBlur,
       }
       if (!button) return { panel, backdrop }
 
       const emphasis = opening ? progressAt(time, 0, openingFade.end, cubicOut) : 1 - crossfade
-      const scale = 1 + 0.1 * emphasis
-      const buttonProgress = opening ? progress : 1 - progress
       return {
         panel, backdrop,
         button: {
-          pose: { x: -travel.x * buttonProgress, y: -travel.y * buttonProgress, scaleX: scale, scaleY: scale },
+          pose: fitTo(trigger.bounds, silhouette, trigger.visible),
           opacity: opening ? 1 - crossfade : crossfade,
           blur: emphasis * buttonBlur,
         },
@@ -238,13 +257,20 @@ export function createTimeline(
   }
 }
 
-function continueAppearance(frame: Appearance, start: Appearance, visible: Appearance, weight: number): Appearance {
+function continueAppearance(
+  frame: Appearance, start: Appearance, visible: Appearance, weight: number, origin: Offset = rest,
+): Appearance {
+  const scaleX = frame.pose.scaleX * (1 + (visible.pose.scaleX / start.pose.scaleX - 1) * weight)
+  const scaleY = frame.pose.scaleY * (1 + (visible.pose.scaleY / start.pose.scaleY - 1) * weight)
+  // Blend the position of the visible center while preserving the relative scale correction.
+  const anchorX = (visible.pose.x - start.pose.x + origin.x * (visible.pose.scaleX - start.pose.scaleX)) * weight
+  const anchorY = (visible.pose.y - start.pose.y + origin.y * (visible.pose.scaleY - start.pose.scaleY)) * weight
   return {
     pose: {
-      x: frame.pose.x + (visible.pose.x - start.pose.x) * weight,
-      y: frame.pose.y + (visible.pose.y - start.pose.y) * weight,
-      scaleX: frame.pose.scaleX * (1 + (visible.pose.scaleX / start.pose.scaleX - 1) * weight),
-      scaleY: frame.pose.scaleY * (1 + (visible.pose.scaleY / start.pose.scaleY - 1) * weight),
+      x: frame.pose.x + anchorX - origin.x * (scaleX - frame.pose.scaleX),
+      y: frame.pose.y + anchorY - origin.y * (scaleY - frame.pose.scaleY),
+      scaleX,
+      scaleY,
     },
     opacity: clamp(0, 1, frame.opacity + (visible.opacity - start.opacity) * weight),
     blur: Math.max(0, frame.blur + (visible.blur - start.blur) * weight),
@@ -262,7 +288,7 @@ export function playTimeline(timeline: DialogTimeline, from: number, opening: bo
   const steps = Math.ceil(span / keyframeStep)
   const points = new Set([from, to])
   for (let index = 1; index < steps; index++) points.add(from + (to - from) * index / steps)
-  const boundaries = [openingFade.start, openingFade.end, closingFade.start, closingFade.end,
+  const boundaries = [openingFade.start, openingFade.end, openingFocusEnd, closingFade.start, closingFade.end, closingBlurEnd,
     maskDuration, travelDuration]
   for (const time of boundaries) {
     if (time > Math.min(from, to) && time < Math.max(from, to)) points.add(time)
@@ -275,6 +301,8 @@ export function playTimeline(timeline: DialogTimeline, from: number, opening: bo
     return interruptedClose ? 1 - Math.cbrt(1 - progress) : progress
   })
   const start = initial && timeline.sample(from)
+  const trigger = timeline.geometry.trigger
+  const clipOrigin = trigger && centerOffset(trigger.bounds, trigger.visible)
   function sample(time: number): DialogFrame {
     const frame = timeline.sample(time)
     if (!initial || !start) return frame
@@ -285,7 +313,7 @@ export function playTimeline(timeline: DialogTimeline, from: number, opening: bo
       panel: continueAppearance(frame.panel, start.panel, initial.panel, weight),
       backdrop: clamp(0, 1, frame.backdrop + (initial.backdrop - start.backdrop) * weight),
       button: frame.button && start.button && initial.button
-        ? continueAppearance(frame.button, start.button, initial.button, weight)
+        ? continueAppearance(frame.button, start.button, initial.button, weight, clipOrigin)
         : frame.button,
     }
   }
@@ -296,21 +324,37 @@ export function playTimeline(timeline: DialogTimeline, from: number, opening: bo
     opacity: frames.map(frame => frame.panel.opacity),
     ...(timeline.travels || initial ? {
       transform: frames.map(frame => transform(frame.panel.pose)),
-      filter: frames.map(frame => blurFilter(frame.panel.blur, timeline.panelFilter)),
     } : {}),
   }, options)
   const effects = [
     panelEffect,
     timeline.backdrop.animate({ offset: offsets, opacity: frames.map(frame => frame.backdrop) }, options),
   ]
-  if (timeline.button) {
-    const buttonFrames = frames.flatMap(frame => frame.button ? [frame.button] : [])
-    effects.push(timeline.button.animate({
+  if (frames.some(frame => frame.panel.blur > 0)) {
+    const baseFilter = getComputedStyle(timeline.blurLayer).filter
+    effects.push(timeline.blurLayer.animate({
       offset: offsets,
-      transform: buttonFrames.map(frame => transform(frame.pose)),
-      opacity: buttonFrames.map(frame => frame.opacity),
-      filter: buttonFrames.map(frame => blurFilter(frame.blur)),
+      filter: frames.map(frame => blurFilter(frame.panel.blur, baseFilter)),
     }, options))
+  }
+  const button = timeline.button
+  if (button) {
+    const buttonFrames = frames.flatMap(frame => frame.button ? [frame.button] : [])
+    const filter = buttonFrames.map(frame => blurFilter(frame.blur, button.surface.style.filter || 'none'))
+    effects.push(
+      button.element.animate({
+        offset: offsets,
+        transform: buttonFrames.map(frame => transform(frame.pose)),
+        opacity: buttonFrames.map(frame => frame.opacity),
+      }, options),
+      button.surface.animate({ offset: offsets, filter }, options),
+      button.content.animate({
+        offset: offsets,
+        // Cancel the shell's scale so the label and icons keep their original dimensions.
+        transform: buttonFrames.map(({ pose }) => `scale(${1 / (pose.scaleX || 1)}, ${1 / (pose.scaleY || 1)})`),
+        filter,
+      }, options),
+    )
   }
 
   const elapsed = () => panelEffect.playState === 'finished' ? duration : Number(panelEffect.currentTime) / 1000

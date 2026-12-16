@@ -21,9 +21,11 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
   margin: auto;
   padding: 0;
   border: 0;
-  width: min(var(--animated-dialog-width, 30rem), calc(100% - 2rem));
-  max-width: none;
-  max-height: none;
+  box-sizing: border-box;
+  width: var(--animated-dialog-width, max(30rem, var(--animated-dialog-anchor-width, 0px)));
+  height: var(--animated-dialog-height, fit-content);
+  max-width: calc(100% - 2rem);
+  max-height: calc(100dvh - 2rem);
   overflow: visible;
   background: transparent;
   color: var(--animated-dialog-text, #202018);
@@ -50,6 +52,11 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
   pointer-events: none;
 }
 
+[data-animated-button-surface]::before,
+[data-animated-button-surface]::after {
+  content: none !important;
+}
+
 .animated-dialog[data-closing] {
   display: block;
   pointer-events: none;
@@ -59,7 +66,14 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
   pointer-events: none;
 }
 
+.animated-dialog:not([data-position='anchored']) > .animated-dialog__layer,
+.animated-dialog:not([data-position='anchored']) > .animated-dialog__layer > div,
+.animated-dialog:not([data-position='anchored']) .animated-dialog__panel {
+  height: 100%;
+}
+
 .animated-dialog__panel {
+  box-sizing: border-box;
   max-height: calc(100dvh - 2rem);
   overflow: auto;
   overscroll-behavior: contain;
@@ -109,33 +123,33 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
 }
 
 .animated-dialog[data-position='anchored'] {
+  inset: 0 auto auto 0;
   margin: 0;
-  width: auto;
-  height: auto;
 }
 
 .animated-dialog__position-metrics {
-  position: absolute;
-  inset: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  box-sizing: content-box;
+  height: inherit;
+  max-height: inherit;
   visibility: hidden;
   pointer-events: none;
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
-.animated-dialog__position-metrics::before {
-  content: '';
-  position: absolute;
-  width: var(--animated-dialog-width, 30rem);
-}
-
 .animated-dialog[data-position='anchored'] > .animated-dialog__layer {
-  position: absolute;
-  width: var(--animated-dialog-width, 30rem);
+  position: relative;
+  width: 100%;
 }
 
 .animated-dialog[data-position='anchored'] > .animated-dialog__layer .animated-dialog__panel {
-  box-sizing: border-box;
-  max-height: var(--animated-dialog-available-height, calc(100dvh - 2rem));
+  max-height: var(--animated-dialog-available-height, none);
   overflow-wrap: anywhere;
+}
+
+.animated-dialog[data-position='anchored'] > .animated-dialog__layer[data-fixed-height] .animated-dialog__panel {
+  height: var(--animated-dialog-available-height, auto);
 }

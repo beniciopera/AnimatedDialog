@@ -107,4 +107,6 @@ Use the `title`, `description`, `actions`, and `close` slots to customize the st
 - Escape closes the dialog by default. Set `closeOnEscape` or `close-on-escape` to false to disable it. Set `dismissableMask` or `dismissable-mask` to enable backdrop dismissal. The page accepts input again when the exit animation starts. With reduced motion, the dialog opens and closes immediately.
 - A standard title and description are linked to the native dialog automatically. When a custom header renders its own title, use `aria-label` or `aria-labelledby` to name the dialog.
 
-Set CSS custom properties on the dialog or an ancestor. Available properties are `--animated-dialog-width`, `--animated-dialog-radius`, `--animated-dialog-border`, `--animated-dialog-surface`, `--animated-dialog-text`, `--animated-dialog-backdrop`, and `--animated-dialog-backdrop-blur`.
+Set `width` and `height` on `AnimatedDialog` to size the panel in either position. Use `style={{ width: 560, height: 360 }}` in React, `style="width: 560px; height: 360px"` in Vue, or set both properties in a CSS class. The panel fits the viewport and scrolls when its content exceeds the available height.
+
+Set CSS custom properties on the dialog or an ancestor. Available properties are `--animated-dialog-width`, `--animated-dialog-height`, `--animated-dialog-radius`, `--animated-dialog-border`, `--animated-dialog-surface`, `--animated-dialog-text`, `--animated-dialog-backdrop`, and `--animated-dialog-backdrop-blur`.

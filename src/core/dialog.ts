@@ -27,7 +27,7 @@ import {
 } from './anchored-position.js'
 import {
   anchorWeight, centerOffset, createTimeline, fadeExitTarget, fitTo, followTranslation,
-  playTimeline, readAppearance, type ActiveTransition, type Geometry,
+  playTimeline, readAppearance, type ActiveTransition, type ButtonVisual, type Geometry,
 } from './timeline.js'
 
 export type DialogPosition = 'centered' | 'anchored'
@@ -58,6 +58,23 @@ function viewportRect(rect: DialogRect, origin: DialogRect) {
   return dialogRect(rect.left + origin.left, rect.top + origin.top, rect.right + origin.left, rect.bottom + origin.top)
 }
 
+function visibleButtonRect(rect: DialogRect, { bounds, visible }: TriggerGeometry) {
+  const scaleX = rect.width / bounds.width
+  const scaleY = rect.height / bounds.height
+  return dialogRect(
+    rect.left + (visible.left - bounds.left) * scaleX,
+    rect.top + (visible.top - bounds.top) * scaleY,
+    rect.right - (bounds.right - visible.right) * scaleX,
+    rect.bottom - (bounds.bottom - visible.bottom) * scaleY,
+  )
+}
+
+function sameTriggerClip(before: TriggerGeometry, after: TriggerGeometry) {
+  return before.visible.width === after.visible.width && before.visible.height === after.visible.height &&
+    before.visible.left - before.bounds.left === after.visible.left - after.bounds.left &&
+    before.visible.top - before.bounds.top === after.visible.top - after.bounds.top
+}
+
 type DialogLayout = ReturnType<ReturnType<typeof createAnchoredPosition>['measure']>
 function measureGeometry(layer: HTMLDivElement, layout?: DialogLayout): Geometry {
   const panel = layer.getBoundingClientRect()
@@ -86,7 +103,7 @@ export function createDialogController({
   let options: DialogOptions | undefined
   let positionMetrics: HTMLDivElement | null = null
   let animation: ActiveTransition | undefined
-  let buttonVisual: HTMLDivElement | undefined
+  let buttonVisual: ButtonVisual | undefined
   let buttonClip = ''
   let hiddenTrigger: HTMLElement | undefined
   let pressedMask = false
@@ -134,7 +151,7 @@ export function createDialogController({
   }
 
   function removeButtonVisual() {
-    buttonVisual?.remove()
+    buttonVisual?.element.remove()
     buttonVisual = undefined
     buttonClip = ''
   }
@@ -167,7 +184,7 @@ export function createDialogController({
 
   function mountButtonVisual(trigger: HTMLElement, bounds: DialogRect, visible: DialogRect, layer: HTMLDivElement) {
     if (hiddenTrigger === trigger && buttonVisual) {
-      placeButtonVisual(buttonVisual, bounds, visible)
+      placeButtonVisual(buttonVisual.element, bounds, visible)
       return buttonVisual
     }
 
@@ -204,15 +221,24 @@ export function createDialogController({
       transform: 'none', translate: 'none', rotate: 'none', scale: 'none',
     })
 
+    const surface = copy.cloneNode(false) as HTMLElement
+    surface.setAttribute('data-animated-button-surface', '')
+    copy.setAttribute('data-animated-button-content', '')
+    // Preserve the original box and layout for the contents while the surface paints the button.
+    Object.assign(copy.style, {
+      appearance: 'none', background: 'none', borderColor: 'transparent', borderImage: 'none',
+      boxShadow: 'none', outline: 'none', transformOrigin: 'center',
+    })
+
     const element = layer.ownerDocument.createElement('div')
     element.style.position = 'absolute'
     placeButtonVisual(element, bounds, visible)
-    element.append(copy)
+    element.append(surface, copy)
     layer.append(element)
     trigger.setAttribute('data-animated-button-morphing', '')
     hiddenTrigger = trigger
-    buttonVisual = element
-    return element
+    buttonVisual = { element, surface, content: copy }
+    return buttonVisual
   }
 
   function clearExit() {
@@ -321,6 +347,8 @@ export function createDialogController({
       return true
     }
     if (source.bounds.width !== target.bounds.width || source.bounds.height !== target.bounds.height) return false
+    // A change in clipping changes the size of the morph, so translation alone cannot follow it.
+    if (timeline.button && !sameTriggerClip(source, target)) return false
     fadeExitTarget(exit, fadeLayer, false, remaining)
 
     const time = active.time()
@@ -330,9 +358,8 @@ export function createDialogController({
         exit, remaining, weight)
     }
     if (timeline.button) {
-      exit.button = followTranslation(timeline.button, exit.button, centerOffset(source.bounds, target.bounds),
+      exit.button = followTranslation(timeline.button.element, exit.button, centerOffset(source.bounds, target.bounds),
         exit, remaining, weight)
-      clipButtonVisual(timeline.button, target.bounds, target.visible)
     }
     return true
   }
@@ -352,7 +379,7 @@ export function createDialogController({
     const frame = active?.sample(time)
     const previousPanel = frame && readAppearance(panelMotion, frame.panel.blur)
     const previousBackdrop = frame && Number(getComputedStyle(backdrop).opacity)
-    const previousButton = buttonVisual && frame?.button && readAppearance(buttonVisual, frame.button.blur)
+    const previousButton = buttonVisual && frame?.button && readAppearance(buttonVisual.element, frame.button.blur)
     if (active?.exit?.fade) {
       const fading = previousButton ?? previousPanel
       const fadeLayer = previousButton ? buttonLayer : panelLayer
@@ -367,7 +394,7 @@ export function createDialogController({
     if (opening && layout?.placement) positioner?.place(layout.placement)
     const geometry = measureGeometry(panelLayer, layout)
     const anchor = geometry.trigger
-    let button: HTMLDivElement | undefined
+    let button: ButtonVisual | undefined
     if (anchor?.element.hasAttribute('data-animated-button') && geometry.panel.width && geometry.panel.height) {
       button = mountButtonVisual(anchor.element, anchor.bounds, anchor.visible, buttonLayer)
     } else if (!anchor && previousButton) {
@@ -378,13 +405,21 @@ export function createDialogController({
 
     const canContinue = active && active.timeline.travels === !!anchor &&
       (!anchor || !!active.timeline.button === !!button)
-    const timeline = createTimeline(canContinue ? active.timeline.opening : opening, panelMotion, backdrop, geometry, button)
+    const timeline = createTimeline(canContinue ? active.timeline.opening : opening, panelMotion, panelLayer,
+      backdrop, geometry, button)
     const start = canContinue ? Math.min(time, timeline.duration) : 0
-    const buttonBounds = button && (anchor?.bounds ?? button.getBoundingClientRect())
+    const buttonBounds = button && (anchor?.bounds ?? button.element.getBoundingClientRect())
+    const previousTrigger = active?.timeline.geometry.trigger
+    const initialButton = previousButton && buttonBounds && {
+      ...previousButton,
+      pose: previousTrigger && anchor
+        ? fitTo(buttonBounds, visibleButtonRect(previousButton.rect, previousTrigger), anchor.visible)
+        : fitTo(buttonBounds, previousButton.rect),
+    }
     const initial = previousPanel && {
       panel: { ...previousPanel, pose: fitTo(geometry.panel, previousPanel.rect) },
       backdrop: previousBackdrop ?? 0,
-      button: previousButton && buttonBounds && { ...previousButton, pose: fitTo(buttonBounds, previousButton.rect) },
+      button: initialButton,
     }
     const transition = playTimeline(timeline, start, opening, initial)
     if (!transition) {

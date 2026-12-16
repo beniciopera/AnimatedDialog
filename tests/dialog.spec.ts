@@ -1,4 +1,230 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
+
+type Box = { x: number; y: number; width: number; height: number }
+
+function expectSameSize(actual: Pick<Box, 'width' | 'height'>, expected: Pick<Box, 'width' | 'height'>) {
+  expect(Math.abs(actual.width - expected.width), 'width').toBeLessThan(0.5)
+  expect(Math.abs(actual.height - expected.height), 'height').toBeLessThan(0.5)
+}
+
+function expectSameBox(actual: Box, expected: Box) {
+  for (const property of ['x', 'y', 'width', 'height'] as const) {
+    expect(Math.abs(actual[property] - expected[property]), property).toBeLessThan(1)
+  }
+}
+
+async function sampleMorph(dialog: Locator, activator: string, changeClip = false) {
+  return dialog.evaluate(async (element, { activator, changeClip }) => {
+    const panelLayer = element.querySelector<HTMLDivElement>('.animated-dialog__layer')!
+    const panel = panelLayer.querySelector<HTMLDivElement>(':scope > div')!
+    const buttonVisual = () => element.querySelector<HTMLDivElement>('.animated-dialog__button-layer > div')!
+    const nextFrame = () => new Promise(requestAnimationFrame)
+    document.querySelector<HTMLButtonElement>(activator)!.click()
+    await nextFrame()
+
+    let beforeClipChange: Box | undefined
+    if (changeClip) {
+      for (const animation of element.getAnimations({ subtree: true })) {
+        animation.pause()
+        animation.currentTime = Number(animation.effect!.getTiming().duration) * 0.2
+      }
+      beforeClipChange = visibleBox(buttonVisual())
+      const clip = document.querySelector<HTMLDivElement>('#trigger-clip')!
+      clip.style.width = '32px'
+      clip.scrollLeft = 80
+      clip.dispatchEvent(new Event('scroll'))
+      await nextFrame()
+      await nextFrame()
+    }
+
+    const button = buttonVisual()
+    const content = button.querySelector<HTMLElement>('[data-animated-button-content]')!
+    const text = document.createRange()
+    text.selectNodeContents(content)
+    const animations = [...panelLayer.getAnimations(), ...panel.getAnimations(), ...button.getAnimations({ subtree: true })]
+    const positions = animations.map(animation => animation.currentTime)
+    for (const animation of animations) animation.pause()
+
+    function seek(progress: number) {
+      for (const animation of animations) {
+        animation.currentTime = Number(animation.effect!.getTiming().duration) * progress
+      }
+    }
+
+    function visibleBox(node: HTMLDivElement) {
+      const rect = node.getBoundingClientRect()
+      const clip = node.style.clipPath
+      if (!clip) return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+
+      const [top, right = top, bottom = top, left = right] = clip.slice(6, -1).split(' ').map(parseFloat)
+      const scaleX = rect.width / parseFloat(node.style.width)
+      const scaleY = rect.height / parseFloat(node.style.height)
+      return {
+        x: rect.x + left * scaleX,
+        y: rect.y + top * scaleY,
+        width: rect.width - (left + right) * scaleX,
+        height: rect.height - (top + bottom) * scaleY,
+      }
+    }
+
+    try {
+      seek(0)
+      const start = visibleBox(button)
+      seek(0.15)
+      const earlyPanel = {
+        blur: blurRadius(getComputedStyle(panelLayer)),
+        opacity: Number(getComputedStyle(panel).opacity),
+      }
+      for (let step = 1; step < 60; step++) {
+        seek(step / 60)
+        const buttonStyle = getComputedStyle(button)
+        const panelStyle = getComputedStyle(panel)
+        const buttonOpacity = Number(buttonStyle.opacity)
+        const panelOpacity = Number(panelStyle.opacity)
+        if (buttonOpacity <= 0.6 && buttonOpacity >= 0.4 && panelOpacity >= 0.4) {
+          const { width, height } = text.getBoundingClientRect()
+          const overlap = {
+            panel: visibleBox(panel), button: visibleBox(button),
+            label: { width, height },
+            panelBlur: blurRadius(panelStyle) + blurRadius(getComputedStyle(panelLayer)),
+            buttonBlur: blurRadius(getComputedStyle(content)),
+          }
+          seek(0.999)
+          return { start, earlyPanel, overlap, end: visibleBox(button), beforeClipChange }
+        }
+      }
+      throw new Error('The button and panel never reached the middle of the crossfade')
+    } finally {
+      for (const [index, animation] of animations.entries()) {
+        animation.currentTime = positions[index]
+        animation.play()
+      }
+    }
+
+    function blurRadius(style: CSSStyleDeclaration) {
+      return Number(style.filter.match(/^blur\(([\d.]+)px\)$/)?.[1] ?? 0)
+    }
+  }, { activator, changeClip })
+}
+
+for (const position of ['centered', 'anchored']) {
+  test(`sizes the ${position} panel using inline styles and a CSS class`, async ({ page }) => {
+    await page.goto('/')
+    const trigger = page.locator(`#${position}-trigger`)
+    const dialog = page.locator(`#${position}-dialog`)
+    const panel = dialog.locator('.animated-dialog__panel')
+    await trigger.evaluate(element => { element.style.width = '300px' })
+    await dialog.evaluate(element => {
+      element.style.width = '264px'
+      element.style.height = '244px'
+    })
+
+    await trigger.click()
+    await expect(panel).toHaveCSS('width', '264px')
+    await expect(panel).toHaveCSS('height', '244px')
+    await expect(dialog.locator('.animated-dialog__button-layer > div')).toHaveCount(0)
+
+    await page.addStyleTag({ content: '.animated-dialog.sized-dialog { width: min(36rem, 80vw); height: 40vh; }' })
+    await dialog.evaluate(element => {
+      element.style.removeProperty('width')
+      element.style.removeProperty('height')
+      element.classList.add('sized-dialog')
+    })
+    await expect(panel).toHaveCSS('width', '576px')
+    await expect(panel).toHaveCSS('height', '340px')
+
+    await page.setViewportSize({ width: 480, height: 400 })
+    await expect(panel).toHaveCSS('width', '384px')
+    await expect(panel).toHaveCSS('height', '160px')
+
+    await dialog.evaluate(element => {
+      element.style.width = '900px'
+      element.style.height = '900px'
+    })
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBeGreaterThan(384)
+    await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThan(160)
+    await expect.poll(async () => (await panel.boundingBox())!.width).toBeLessThanOrEqual(448)
+    await expect.poll(async () => (await panel.boundingBox())!.height).toBeLessThanOrEqual(368)
+
+    await panel.evaluate(element => {
+      const content = document.createElement('div')
+      content.style.height = '500px'
+      element.append(content)
+    })
+    await dialog.evaluate(element => {
+      element.classList.remove('sized-dialog')
+      element.style.removeProperty('height')
+      element.style.setProperty('--animated-dialog-height', '120px')
+    })
+    await expect(panel).toHaveCSS('height', '120px')
+    expect(await panel.evaluate(element => {
+      element.scrollTop = 30
+      return element.scrollTop
+    })).toBeGreaterThan(0)
+
+    await dialog.evaluate(element => { element.style.removeProperty('--animated-dialog-height') })
+    await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThan(120)
+  })
+
+  test(`the ${position} morph grows the button while keeping the label at its original size`, async ({ page }) => {
+    await page.goto('/')
+    const trigger = page.locator(`#${position}-trigger`)
+    const dialog = page.locator(`#${position}-dialog`)
+    await dialog.evaluate(element => { element.style.height = '500px' })
+    const triggerBox = (await trigger.boundingBox())!
+    const labelSize = await trigger.evaluate(element => {
+      const text = document.createRange()
+      text.selectNodeContents(element)
+      const { width, height } = text.getBoundingClientRect()
+      return { width, height }
+    })
+    const opening = await sampleMorph(dialog, `#${position}-trigger`)
+    expectSameBox(opening.start, triggerBox)
+    expect(opening.overlap.button.width).toBeGreaterThan(triggerBox.width * 1.1)
+    expect(opening.overlap.button.height).toBeGreaterThan(triggerBox.height * 1.1)
+    expectSameBox(opening.overlap.button, opening.overlap.panel)
+    expectSameSize(opening.overlap.label, labelSize)
+    expect(opening.overlap.buttonBlur).toBeGreaterThan(0)
+    expect(opening.overlap.panelBlur).toBeGreaterThan(0)
+    await expect(dialog.locator('.animated-dialog__button-layer > div')).toHaveCount(0)
+
+    const closing = await sampleMorph(dialog, `#${position}-dialog .animated-dialog__close`)
+    expect(closing.earlyPanel.opacity).toBeCloseTo(1)
+    expect(closing.earlyPanel.blur).toBeGreaterThan(2)
+    expect(closing.overlap.button.width).toBeGreaterThan(triggerBox.width * 1.1)
+    expect(closing.overlap.button.height).toBeGreaterThan(triggerBox.height * 1.05)
+    expectSameBox(closing.overlap.button, closing.overlap.panel)
+    expectSameSize(closing.overlap.label, labelSize)
+    expect(closing.overlap.buttonBlur).toBeGreaterThan(0)
+    expect(closing.overlap.panelBlur).toBeGreaterThan(0)
+    expectSameBox(closing.end, triggerBox)
+    await expect(dialog).not.toHaveAttribute('data-closing')
+  })
+}
+
+test('an anchored morph follows the visible button when its clipping changes during exit', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#anchored-trigger').evaluate(trigger => {
+    const clip = document.createElement('div')
+    clip.id = 'trigger-clip'
+    clip.style.cssText = 'width: 84px; height: 32px; overflow: hidden'
+    trigger.style.cssText = 'display: block; width: 120px; height: 44px'
+    trigger.before(clip)
+    clip.append(trigger)
+  })
+  const clip = page.locator('#trigger-clip')
+  const dialog = page.locator('#anchored-dialog')
+  const opening = await sampleMorph(dialog, '#anchored-trigger')
+  expectSameBox(opening.start, (await clip.boundingBox())!)
+  expectSameBox(opening.overlap.button, opening.overlap.panel)
+  await expect(dialog.locator('.animated-dialog__button-layer > div')).toHaveCount(0)
+
+  const closing = await sampleMorph(dialog, '#anchored-dialog .animated-dialog__close', true)
+  expectSameBox(closing.start, closing.beforeClipChange!)
+  expectSameBox(closing.overlap.button, closing.overlap.panel)
+  expectSameBox(closing.end, (await clip.boundingBox())!)
+  await expect(dialog).not.toHaveAttribute('data-closing')
+})
 
 test('opens an accessible centered dialog and restores focus on Escape', async ({ page }) => {
   await page.goto('/')
@@ -79,6 +305,7 @@ test('repositions an anchored panel and follows a scrolling return target', asyn
   await page.getByLabel('Preferred direction').selectOption('down')
   const trigger = page.locator('#anchored-trigger')
   const dialog = page.locator('#anchored-dialog')
+  await dialog.evaluate(element => { element.style.height = '160px' })
   const layer = dialog.locator('.animated-dialog__layer')
   const anchorDelta = async () => Math.abs((await trigger.boundingBox())!.y - (await layer.boundingBox())!.y)
   await trigger.click()
@@ -147,6 +374,7 @@ test('uses the anchored layout without animations with reduced motion', async ({
   await page.goto('/')
   await page.locator('#anchored-trigger').click()
   const dialog = page.getByRole('dialog', { name: 'Anchored dialog' })
+  await expect(dialog).toBeVisible()
   await expect(dialog).toHaveAttribute('data-position', 'anchored')
   expect(await dialog.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
   await page.keyboard.press('Escape')
