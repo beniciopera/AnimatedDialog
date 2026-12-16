@@ -24,8 +24,8 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
   box-sizing: border-box;
   width: var(--animated-dialog-width, max(30rem, var(--animated-dialog-anchor-width, 0px)));
   height: var(--animated-dialog-height, fit-content);
-  max-width: calc(100% - 2rem);
-  max-height: calc(100dvh - 2rem);
+  max-width: min(var(--animated-dialog-max-width, 100%), calc(100% - 2rem));
+  max-height: min(var(--animated-dialog-max-height, 100dvh), calc(100dvh - 2rem));
   overflow: visible;
   background: transparent;
   color: var(--animated-dialog-text, #202018);
@@ -87,22 +87,38 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
 }
 
 .animated-dialog__panel {
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
-  max-height: calc(100dvh - 2rem);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 1.75rem;
+  max-height: min(var(--animated-dialog-max-height, 100dvh), calc(100dvh - 2rem));
+  overflow: clip;
   border: var(--animated-dialog-border, none);
   border-radius: var(--animated-dialog-radius, 1.5rem);
   background: var(--animated-dialog-surface, #fffdf4);
-  box-shadow: 0 10px 10px rgb(0 0 0 / 18%);
+  box-shadow: var(--animated-dialog-shadow, 0 10px 10px rgb(0 0 0 / 18%));
+}
+
+.animated-dialog__section {
+  --_animated-dialog-section-padding: var(--_animated-dialog-section-start, 0px) 1.75rem var(--_animated-dialog-section-end, 0px);
+  flex: none;
+}
+
+.animated-dialog__section:nth-child(1 of .animated-dialog__section) {
+  --_animated-dialog-section-start: 1.75rem;
+}
+
+.animated-dialog__section:nth-last-child(1 of .animated-dialog__section) {
+  --_animated-dialog-section-end: 1.75rem;
 }
 
 .animated-dialog__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .75rem;
+  gap: var(--animated-dialog-header-gap, .75rem);
+  padding: var(--animated-dialog-header-padding, var(--_animated-dialog-section-padding));
+  background: var(--animated-dialog-header-background, transparent);
+  border-block-end: var(--animated-dialog-header-border, none);
 }
 
 .animated-dialog__heading {
@@ -111,18 +127,61 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
 }
 
 .animated-dialog__section + .animated-dialog__section {
-  margin-top: 1rem;
+  margin-block-start: var(--animated-dialog-section-gap, 1rem);
+}
+
+.animated-dialog__section[data-slot='body'] {
+  flex: auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--animated-dialog-body-padding, var(--_animated-dialog-section-padding));
+  background: var(--animated-dialog-body-background, transparent);
+}
+
+.animated-dialog__section[data-custom-content] {
+  padding: var(--animated-dialog-panel-padding, var(--animated-dialog-body-padding, var(--_animated-dialog-section-padding)));
+}
+
+.animated-dialog__section[data-slot='footer'] {
+  display: var(--animated-dialog-footer-display, block);
+  gap: var(--animated-dialog-footer-gap, 0px);
+  padding: var(--animated-dialog-footer-padding, var(--_animated-dialog-section-padding));
+  background: var(--animated-dialog-footer-background, transparent);
+  border-block-start: var(--animated-dialog-footer-border, none);
+}
+
+:where(.animated-dialog__panel [data-slot='title']) {
+  font-size: var(--animated-dialog-title-font-size, 1.5em);
+  font-weight: var(--animated-dialog-title-font-weight, bold);
 }
 
 .animated-dialog__close {
   margin-inline-start: auto;
-  padding: 0rem 0.5rem;
+  inline-size: var(--animated-dialog-close-button-size, auto);
+  block-size: var(--animated-dialog-close-button-size, auto);
+  padding: var(--animated-dialog-close-button-padding, 0 0.5rem);
   border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font-size: 1.25rem;
+  border-radius: var(--animated-dialog-close-button-radius, 999px);
+  background: var(--_animated-dialog-close-background, var(--animated-dialog-close-button-background, transparent));
+  color: var(--_animated-dialog-close-color, var(--animated-dialog-close-button-color, inherit));
+  font-size: var(--animated-dialog-close-button-font-size, 1.25rem);
   cursor: pointer;
+}
+
+.animated-dialog__close:hover {
+  --_animated-dialog-close-background: var(--animated-dialog-close-button-hover-background);
+  --_animated-dialog-close-color: var(--animated-dialog-close-button-hover-color);
+}
+
+.animated-dialog__close:active {
+  --_animated-dialog-close-background: var(--animated-dialog-close-button-active-background, var(--animated-dialog-close-button-hover-background));
+  --_animated-dialog-close-color: var(--animated-dialog-close-button-active-color, var(--animated-dialog-close-button-hover-color));
+}
+
+.animated-dialog__close:focus-visible {
+  outline: var(--animated-dialog-close-button-focus-outline, revert);
+  outline-offset: var(--animated-dialog-close-button-focus-offset, revert);
 }
 
 .animated-dialog__visually-hidden {
@@ -160,7 +219,7 @@ html:has(.animated-dialog[data-position='anchored']:modal) {
 }
 
 .animated-dialog[data-position='anchored'] > .animated-dialog__layer .animated-dialog__panel {
-  max-height: var(--animated-dialog-available-height, none);
+  max-height: min(var(--animated-dialog-max-height, 100dvh), var(--animated-dialog-available-height, 100dvh));
   overflow-wrap: anywhere;
 }
 

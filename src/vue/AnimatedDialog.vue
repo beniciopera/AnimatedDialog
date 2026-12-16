@@ -22,7 +22,7 @@
  * USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import { Comment, cloneVNode, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
+import { Comment, cloneVNode, computed, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import type { FunctionalComponent, VNode } from 'vue'
 import { canActivateButton } from '../core/button.js'
 import { createDialogController } from '../core/dialog.js'
@@ -30,20 +30,33 @@ import type { CloseAction, DialogPosition, PreferredDirection } from '../core/di
 
 const props = withDefaults(defineProps<{
   triggerId: string
+  open?: boolean
+  visible?: boolean
   position?: DialogPosition
   preferredDirection?: PreferredDirection
   closeOnEscape?: boolean
   dismissableMask?: boolean
+  header?: string
+  showHeader?: boolean
+  closable?: boolean
   ariaLabel?: string
   ariaLabelledby?: string
   ariaDescribedby?: string
 }>(), {
+  open: undefined,
+  visible: undefined,
   position: 'centered',
   preferredDirection: 'auto',
   closeOnEscape: true,
   dismissableMask: false,
+  showHeader: true,
+  closable: true,
 })
-const open = defineModel<boolean>('open', { required: true })
+const emit = defineEmits<{
+  'update:open': [open: boolean]
+  'update:visible': [visible: boolean]
+}>()
+const isOpen = computed(() => props.open ?? props.visible ?? false)
 const slots = defineSlots<{
   default?(props: CloseAction): unknown
   content?(props: CloseAction): unknown
@@ -60,8 +73,17 @@ const id = useId()
 const titleId = `${id}-title`
 const descriptionId = `${id}-description`
 
-function hasStructuredContent() {
-  return slots.header || slots.title || slots.description || slots.actions || slots.close || slots.body || slots.footer
+function hasTitle() {
+  return slots.title || props.header
+}
+
+function rendersHeader() {
+  return props.showHeader && !slots.content &&
+    (slots.header || hasTitle() || slots.description || slots.actions || (props.closable && (slots.close || slots.body || slots.footer)))
+}
+
+function usesGeneratedLabels() {
+  return !rendersHeader() || !slots.header
 }
 
 const CloseTrigger: FunctionalComponent<{ render: (props: CloseAction) => VNode[] }> = ({ render }) => {
@@ -88,7 +110,8 @@ const positionMetrics = useTemplateRef<HTMLDivElement>('positionMetrics')
 let controller: ReturnType<typeof createDialogController> | undefined
 
 function setOpen(value: boolean) {
-  open.value = value
+  if (props.open !== undefined) emit('update:open', value)
+  else emit('update:visible', value)
 }
 
 function close() {
@@ -111,7 +134,7 @@ onMounted(() => {
   controller = mounted
   watch(
     () => ({
-      open: open.value,
+      open: isOpen.value,
       triggerId: props.triggerId,
       position: props.position,
       preferredDirection: props.preferredDirection,
@@ -131,43 +154,43 @@ onBeforeUnmount(() => controller?.destroy())
     ref="dialog"
     class="animated-dialog"
     :aria-label="props.ariaLabel"
-    :aria-labelledby="props.ariaLabelledby ?? (props.ariaLabel == null && slots.title && (slots.content || !slots.header) ? titleId : undefined)"
-    :aria-describedby="props.ariaDescribedby ?? (slots.description && (slots.content || !slots.header) ? descriptionId : undefined)"
+    :aria-labelledby="props.ariaLabelledby ?? (props.ariaLabel == null && hasTitle() && usesGeneratedLabels() ? titleId : undefined)"
+    :aria-describedby="props.ariaDescribedby ?? (slots.description && usesGeneratedLabels() ? descriptionId : undefined)"
   >
     <div ref="panelLayer" class="animated-dialog__layer">
       <div ref="panelMotion">
         <div ref="panel" class="animated-dialog__panel">
-          <template v-if="slots.content">
-            <div v-if="slots.title || slots.description" class="animated-dialog__visually-hidden">
-              <h2 v-if="slots.title" :id="titleId"><slot name="title" /></h2>
-              <p v-if="slots.description" :id="descriptionId"><slot name="description" /></p>
-            </div>
-            <slot name="content" :close="close" />
-          </template>
+          <div v-if="!rendersHeader() && (hasTitle() || slots.description)" class="animated-dialog__visually-hidden">
+            <h2 v-if="hasTitle()" :id="titleId" data-slot="title"><slot name="title">{{ props.header }}</slot></h2>
+            <p v-if="slots.description" :id="descriptionId" data-slot="description"><slot name="description" /></p>
+          </div>
 
-          <template v-else-if="hasStructuredContent()">
-            <div class="animated-dialog__section animated-dialog__header" data-slot="header">
-              <slot name="header" :close="close">
-                <div v-if="slots.title || slots.description" class="animated-dialog__heading">
-                  <h2 v-if="slots.title" :id="titleId" data-slot="title"><slot name="title" /></h2>
-                  <p v-if="slots.description" :id="descriptionId" data-slot="description"><slot name="description" /></p>
-                </div>
-                <slot name="actions" />
+          <div v-if="rendersHeader()" class="animated-dialog__section animated-dialog__header" data-slot="header">
+            <slot name="header" :close="close">
+              <div v-if="hasTitle() || slots.description" class="animated-dialog__heading">
+                <h2 v-if="hasTitle()" :id="titleId" data-slot="title"><slot name="title">{{ props.header }}</slot></h2>
+                <p v-if="slots.description" :id="descriptionId" data-slot="description"><slot name="description" /></p>
+              </div>
+              <slot name="actions" />
+              <template v-if="props.closable">
                 <CloseTrigger v-if="slots.close" :render="slots.close" />
                 <button v-else class="animated-dialog__close" type="button" aria-label="Close dialog" @click="close">
                   <span aria-hidden="true">×</span>
                 </button>
-              </slot>
-            </div>
-            <div v-if="slots.body || slots.default" class="animated-dialog__section" data-slot="body">
-              <slot name="body" :close="close"><slot :close="close" /></slot>
-            </div>
-            <div v-if="slots.footer" class="animated-dialog__section" data-slot="footer">
-              <slot name="footer" :close="close" />
-            </div>
-          </template>
+              </template>
+            </slot>
+          </div>
 
-          <slot v-else :close="close" />
+          <div v-if="slots.content" class="animated-dialog__section" data-slot="body" data-custom-content>
+            <slot name="content" :close="close" />
+          </div>
+          <div v-else-if="slots.body || slots.default" class="animated-dialog__section" data-slot="body">
+            <slot name="body" :close="close"><slot :close="close" /></slot>
+          </div>
+
+          <div v-if="!slots.content && slots.footer" class="animated-dialog__section" data-slot="footer">
+            <slot name="footer" :close="close" />
+          </div>
         </div>
       </div>
     </div>

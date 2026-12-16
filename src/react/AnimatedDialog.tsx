@@ -8,7 +8,14 @@ type Section = ReactNode | ((action: CloseAction) => ReactNode)
 type CloseElement = ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>
 
 export interface AnimatedDialogProps
-  extends DialogOptions, Omit<DialogHTMLAttributes<HTMLDialogElement>, 'children' | 'content' | 'open' | 'title'> {
+  extends Omit<DialogOptions, 'open' | 'onOpenChange'>,
+  Omit<DialogHTMLAttributes<HTMLDialogElement>, 'children' | 'content' | 'open' | 'title'> {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  visible?: boolean
+  onVisibleChange?: (visible: boolean) => void
+  showHeader?: boolean
+  closable?: boolean
   children?: Section
   content?: Section
   header?: Section
@@ -21,6 +28,7 @@ export interface AnimatedDialogProps
 }
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+const ignoreVisibilityChange = () => {}
 
 function renderSection(section: Section, close: () => void) {
   return typeof section === 'function' ? section({ close }) : section
@@ -49,9 +57,12 @@ function CloseButton({ button, close }: { button?: CloseElement; close: () => vo
 }
 
 export function AnimatedDialog({
-  open, onOpenChange, triggerId, position, preferredDirection, closeOnEscape, dismissableMask,
+  open, onOpenChange, visible, onVisibleChange, showHeader = true, closable = true,
+  triggerId, position, preferredDirection, closeOnEscape, dismissableMask,
   children, content, header, title, description, actions, closeButton, body, footer, className, ...attrs
 }: AnimatedDialogProps) {
+  const isOpen = open ?? visible ?? false
+  const changeVisibility = (open === undefined ? onVisibleChange : onOpenChange) ?? ignoreVisibilityChange
   const dialog = useRef<HTMLDialogElement>(null)
   const panelLayer = useRef<HTMLDivElement>(null)
   const panelMotion = useRef<HTMLDivElement>(null)
@@ -82,8 +93,9 @@ export function AnimatedDialog({
   }, [])
 
   useBrowserLayoutEffect(() => {
-    controller.current?.update({ open, onOpenChange, triggerId, position, preferredDirection, closeOnEscape, dismissableMask })
-  }, [open, onOpenChange, triggerId, position, preferredDirection, closeOnEscape, dismissableMask])
+    controller.current?.update({ open: isOpen, onOpenChange: changeVisibility, triggerId, position, preferredDirection,
+      closeOnEscape, dismissableMask })
+  }, [isOpen, changeVisibility, triggerId, position, preferredDirection, closeOnEscape, dismissableMask])
 
   const id = useId()
   const titleId = `${id}-title`
@@ -92,11 +104,13 @@ export function AnimatedDialog({
   const hasDescription = hasContent(description)
   const hasHeader = hasContent(header)
   const hasCustomContent = hasContent(content)
-  const hasStructuredContent = [header, title, description, actions, closeButton, body, footer].some(hasContent)
-  const usesGeneratedLabels = hasCustomContent || !hasHeader
+  const rendersHeader = !hasCustomContent && showHeader &&
+    (hasHeader || hasTitle || hasDescription || hasContent(actions) || (closable && [closeButton, body, footer].some(hasContent)))
+  const usesGeneratedLabels = !rendersHeader || !hasHeader
+  const bodyContent = hasCustomContent ? content : hasContent(body) ? body : children
 
   function close() {
-    if (open) onOpenChange(false)
+    if (isOpen) changeVisibility(false)
   }
 
   const heading = (
@@ -105,41 +119,6 @@ export function AnimatedDialog({
       {hasDescription ? <p id={descriptionId} data-slot="description">{description}</p> : null}
     </>
   )
-
-  function renderContent() {
-    if (hasCustomContent) {
-      return (
-        <>
-          {hasTitle || hasDescription ? <div className="animated-dialog__visually-hidden">{heading}</div> : null}
-          {renderSection(content, close)}
-        </>
-      )
-    }
-
-    if (!hasStructuredContent) return renderSection(children, close)
-
-    return (
-      <>
-        <div className="animated-dialog__section animated-dialog__header" data-slot="header">
-          {hasHeader ? renderSection(header, close) : (
-            <>
-              {hasTitle || hasDescription ? <div className="animated-dialog__heading">{heading}</div> : null}
-              {actions}
-              <CloseButton button={closeButton} close={close} />
-            </>
-          )}
-        </div>
-        {hasContent(body) || hasContent(children) ? (
-          <div className="animated-dialog__section" data-slot="body">
-            {renderSection(hasContent(body) ? body : children, close)}
-          </div>
-        ) : null}
-        {hasContent(footer) ? (
-          <div className="animated-dialog__section" data-slot="footer">{renderSection(footer, close)}</div>
-        ) : null}
-      </>
-    )
-  }
 
   return (
     <dialog
@@ -151,7 +130,30 @@ export function AnimatedDialog({
     >
       <div ref={panelLayer} className="animated-dialog__layer">
         <div ref={panelMotion}>
-          <div ref={panel} className="animated-dialog__panel">{renderContent()}</div>
+          <div ref={panel} className="animated-dialog__panel">
+            {!rendersHeader && (hasTitle || hasDescription) ? (
+              <div className="animated-dialog__visually-hidden">{heading}</div>
+            ) : null}
+            {rendersHeader ? (
+              <div className="animated-dialog__section animated-dialog__header" data-slot="header">
+                {hasHeader ? renderSection(header, close) : (
+                  <>
+                    {hasTitle || hasDescription ? <div className="animated-dialog__heading">{heading}</div> : null}
+                    {actions}
+                    {closable ? <CloseButton button={closeButton} close={close} /> : null}
+                  </>
+                )}
+              </div>
+            ) : null}
+            {hasContent(bodyContent) ? (
+              <div className="animated-dialog__section" data-slot="body" data-custom-content={hasCustomContent ? '' : undefined}>
+                {renderSection(bodyContent, close)}
+              </div>
+            ) : null}
+            {!hasCustomContent && hasContent(footer) ? (
+              <div className="animated-dialog__section" data-slot="footer">{renderSection(footer, close)}</div>
+            ) : null}
+          </div>
         </div>
       </div>
       <div ref={backdrop} className="animated-dialog__backdrop" aria-hidden="true" />

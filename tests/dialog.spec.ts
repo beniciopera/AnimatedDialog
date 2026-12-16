@@ -113,6 +113,7 @@ for (const position of ['centered', 'anchored']) {
     const trigger = page.locator(`#${position}-trigger`)
     const dialog = page.locator(`#${position}-dialog`)
     const panel = dialog.locator('.animated-dialog__panel')
+    const body = dialog.locator('[data-slot="body"]')
     await trigger.evaluate(element => { element.style.width = '300px' })
     await dialog.evaluate(element => {
       element.style.width = '264px'
@@ -146,7 +147,7 @@ for (const position of ['centered', 'anchored']) {
     await expect.poll(async () => (await panel.boundingBox())!.width).toBeLessThanOrEqual(448)
     await expect.poll(async () => (await panel.boundingBox())!.height).toBeLessThanOrEqual(368)
 
-    await panel.evaluate(element => {
+    await body.evaluate(element => {
       const content = document.createElement('div')
       content.style.height = '500px'
       element.append(content)
@@ -154,16 +155,70 @@ for (const position of ['centered', 'anchored']) {
     await dialog.evaluate(element => {
       element.classList.remove('sized-dialog')
       element.style.removeProperty('height')
-      element.style.setProperty('--animated-dialog-height', '120px')
+      element.style.setProperty('--animated-dialog-height', '180px')
     })
-    await expect(panel).toHaveCSS('height', '120px')
-    expect(await panel.evaluate(element => {
+    await expect(panel).toHaveCSS('height', '180px')
+    expect(await body.evaluate(element => {
       element.scrollTop = 30
       return element.scrollTop
     })).toBeGreaterThan(0)
 
     await dialog.evaluate(element => { element.style.removeProperty('--animated-dialog-height') })
-    await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThan(120)
+    await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThan(180)
+  })
+
+  test(`scrolls only the ${position} body and applies padding per section`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const trigger = page.locator(`#${position}-trigger`)
+    const dialog = page.locator(`#${position}-dialog`)
+    const panel = dialog.locator('.animated-dialog__panel')
+    const header = dialog.locator('[data-slot="header"]')
+    const body = dialog.locator('[data-slot="body"]')
+    const footer = dialog.locator('[data-slot="footer"]')
+    await body.evaluate(element => {
+      const content = document.createElement('div')
+      content.style.height = '600px'
+      element.append(content)
+    })
+    await dialog.evaluate(element => {
+      element.style.width = '560px'
+      element.style.height = '360px'
+      element.style.setProperty('--animated-dialog-max-width', '480px')
+      element.style.setProperty('--animated-dialog-max-height', '320px')
+    })
+    await trigger.click()
+    await expect(dialog).toHaveAccessibleName(new RegExp(`^${position} dialog$`, 'i'))
+    await expect(panel).toHaveCSS('width', '480px')
+    await expect(panel).toHaveCSS('height', '320px')
+    await expect(header).toHaveCSS('padding-top', '28px')
+    await expect(body).toHaveCSS('padding-top', '0px')
+    await expect(footer).toHaveCSS('padding-bottom', '28px')
+
+    await dialog.evaluate(element => {
+      element.style.setProperty('--animated-dialog-header-padding', '12px 17px')
+      element.style.setProperty('--animated-dialog-body-padding', '0')
+      element.style.setProperty('--animated-dialog-footer-padding', '16px 21px')
+    })
+    await expect(header).toHaveCSS('padding', '12px 17px')
+    await expect(body).toHaveCSS('padding', '0px')
+    await expect(footer).toHaveCSS('padding', '16px 21px')
+
+    const headerBox = (await header.boundingBox())!
+    const footerBox = (await footer.boundingBox())!
+    await body.hover()
+    await page.mouse.wheel(0, 200)
+    await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    expect(await panel.evaluate(element => {
+      element.scrollTop = 40
+      return element.scrollTop
+    })).toBe(0)
+    expectSameBox((await header.boundingBox())!, headerBox)
+    expectSameBox((await footer.boundingBox())!, footerBox)
+
+    await footer.getByRole('button', { name: 'Done' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
   })
 
   test(`the ${position} morph grows the button while keeping the label at its original size`, async ({ page }) => {

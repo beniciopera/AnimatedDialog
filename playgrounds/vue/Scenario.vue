@@ -12,6 +12,10 @@ const { example } = defineProps<{
 }>()
 
 const open = shallowRef(false)
+
+function setOpen(value: boolean) {
+  open.value = value
+}
 </script>
 
 <template>
@@ -34,16 +38,20 @@ const open = shallowRef(false)
     </AnimatedButton>
     <AnimatedDialog
       :id="`${example.id}-dialog`"
-      v-model:open="open"
+      v-bind="example.id === 'anchored' ? { visible: open, 'onUpdate:visible': setOpen } : { open, 'onUpdate:open': setOpen }"
       class="example-dialog"
       :trigger-id="`${example.id}-trigger`"
       :position="example.id === 'anchored' ? 'anchored' : 'centered'"
+      :header="example.id === 'anchored' ? `${example.name} dialog` : undefined"
       :preferred-direction="preferredDirection"
       :dismissable-mask="dismissableMask"
       :close-on-escape="closeOnEscape"
     >
-      <template #title>{{ example.name }} dialog</template>
+      <template v-if="example.id !== 'anchored'" #title>{{ example.name }} dialog</template>
       <p>{{ example.content }}</p>
+      <template v-if="example.id !== 'custom'" #footer="{ close }">
+        <button type="button" @click="close">Done</button>
+      </template>
     </AnimatedDialog>
   </section>
 </template>

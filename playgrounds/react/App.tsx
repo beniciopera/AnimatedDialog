@@ -14,6 +14,7 @@ function Scenario({ example, settings }: { example: Example; settings: Settings 
   const [open, setOpen] = useState(false)
   const triggerId = `${example.id}-trigger`
   const dialogId = `${example.id}-dialog`
+  const anchored = example.id === 'anchored'
 
   return (
     <section className="example" aria-labelledby={`${example.id}-name`}>
@@ -32,13 +33,13 @@ function Scenario({ example, settings }: { example: Example; settings: Settings 
       )}
       <AnimatedDialog
         {...settings}
+        {...(anchored ? { visible: open, onVisibleChange: setOpen } : { open, onOpenChange: setOpen })}
         className="example-dialog"
         id={dialogId}
         triggerId={triggerId}
-        position={example.id === 'anchored' ? 'anchored' : 'centered'}
-        open={open}
-        onOpenChange={setOpen}
+        position={anchored ? 'anchored' : 'centered'}
         title={`${example.name} dialog`}
+        footer={example.id !== 'custom' ? ({ close }) => <button type="button" onClick={close}>Done</button> : undefined}
       >
         <p>{example.content}</p>
       </AnimatedDialog>
