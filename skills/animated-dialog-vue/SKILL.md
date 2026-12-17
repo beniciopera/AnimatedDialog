@@ -66,7 +66,7 @@ The dialog also accepts `v-model:visible`. Use one binding on the dialog and kee
 
 ## Backdrop performance
 
-The backdrop uses a translucent color and has blur disabled by default. Adding `backdrop-filter: blur(...)` makes the browser filter the page behind the dialog and can reduce animation smoothness on low-end PCs, especially over large or moving backgrounds. Keep the translucent color and disable blur if it causes dropped frames. Scope the variables to the dialog with `class="delivery-dialog"`.
+The backdrop uses a translucent color and has blur disabled by default. Adding `backdrop-filter: blur(...)` makes the browser filter the page behind the dialog and can cause dropped frames, especially over large or moving backgrounds. Keep the translucent color and disable blur if you notice dropped frames. Scope the variables to the dialog with `class="delivery-dialog"`.
 
 ```css
 .delivery-dialog {

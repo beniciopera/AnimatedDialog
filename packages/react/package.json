@@ -1,7 +1,7 @@
 {
   "name": "animated-dialog-react",
   "version": "0.1.0",
-  "description": "A high-performance native dialog for React, designed for smooth animations on low-end PCs.",
+  "description": "A high-performance native dialog for React.",
   "license": "MIT",
   "repository": {
     "type": "git",

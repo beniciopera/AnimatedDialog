@@ -1,6 +1,6 @@
 # AnimatedDialog
 
-A high-performance native dialog for React and Vue, designed for smooth animations on low-end PCs. It morphs from a button into a centered or anchored panel and plays its transitions through the browser’s Web Animations API.
+A high-performance native dialog for React and Vue. It morphs from a button into a centered or anchored panel and plays its transitions through the browser’s Web Animations API.
 
 ## Install
 

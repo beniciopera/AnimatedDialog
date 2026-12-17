@@ -1,7 +1,7 @@
 {
   "name": "animated-dialog",
   "private": true,
-  "description": "A high-performance native dialog for React and Vue, designed for smooth animations on low-end PCs.",
+  "description": "A high-performance native dialog for React and Vue.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.28.1",
