@@ -178,6 +178,7 @@ function App() {
     if (location.pathname !== path || location.hash !== route.hash) {
       history.replaceState(null, '', path + location.search + route.hash)
     }
+    document.documentElement.dataset.framework = route.framework
     document.title = pageTitle(route.framework, route.page)
     const section = document.getElementById(route.hash.slice(1))
     if (section) section.scrollIntoView()
@@ -194,7 +195,9 @@ function App() {
   return <>
     <header>
       <div className="toolbar wrap">
-        <a className="home" href={pagePath(route.framework, 'docs')} aria-label="AnimatedDialog home"><img src="/mark.svg" alt="" width="34" height="32"/></a>
+        <a className="home" href={pagePath(route.framework, 'docs')} aria-label="AnimatedDialog home">
+          <span className="home-mark" aria-hidden="true"/>
+        </a>
         <span className="slash" />
         <FrameworkPicker vue={vue} change={change} />
       </div>

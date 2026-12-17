@@ -1,15 +1,26 @@
+import filtersReactSource from './FiltersDemo.tsx?raw'
+import { filtersVueSnippet } from './filters-vue-snippet'
+
 export type Example = 'centered' | 'anchored' | 'custom'
 
 export const demos = {
   centered: { label: 'Open dialog', title: 'Hello there', body: 'This dialog opens in the center of the screen.' },
-  anchored: { label: 'Delivery details', title: 'Standard delivery', body: 'Your package will arrive in 3–5 business days.' },
   custom: { label: 'View artwork', title: 'Valley in blue', body: 'A panoramic study of light and distance in a single color.' },
 }
 
 export function snippet(vue: boolean, example: Example) {
+  if (example === 'anchored') {
+    return vue ? filtersVueSnippet : filtersReactSource.replace(
+      'from "../src/react";',
+      'from "animated-dialog-react";\nimport "animated-dialog-react/style.css";',
+    ).replace(
+      'import { useId, useState }',
+      '// With a Base UI preset, run: pnpm dlx shadcn@latest add button checkbox field\n' +
+      'import { useId, useState }',
+    ).trimEnd()
+  }
   const { label, title, body } = demos[example]
   const custom = example === 'custom'
-  const anchored = example === 'anchored'
   const name = vue ? 'animated-dialog-vue' : 'animated-dialog-react'
   if (vue) return `<script setup lang="ts">
 import { ref, useId } from 'vue'
@@ -30,7 +41,7 @@ const dialog = useId()
     :id="dialog"
     :trigger-id="trigger"
     v-model:open="open"
-    ${custom ? 'aria-label' : 'header'}="${title}"${anchored ? '\n    position="anchored"\n    preferred-direction="down"' : ''}
+    ${custom ? 'aria-label' : 'header'}="${title}"
     dismissable-mask
   >
     ${custom ? `<template #content="{ close }">
@@ -62,7 +73,7 @@ export function Example() {
         id={dialog}
         triggerId={trigger}
         {...state}
-        ${custom ? 'aria-label' : 'title'}="${title}"${anchored ? '\n        position="anchored"\n        preferredDirection="down"' : ''}
+        ${custom ? 'aria-label' : 'title'}="${title}"
         dismissableMask${custom ? `
         content={({ close }) => (
           <>

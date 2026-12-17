@@ -8,7 +8,8 @@
     "strict": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node"],
+    "paths": { "@/*": ["./site/*"] }
   },
   "include": ["src", "site", "playgrounds", "tests", "vite.config.ts", "playwright.config.ts"]
 }

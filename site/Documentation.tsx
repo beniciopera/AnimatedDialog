@@ -1,11 +1,13 @@
-import { useId, useState } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { ChevronDown, CodeXml, Expand } from 'lucide-react'
 import { AnimatedButton, AnimatedDialog } from '../src/react'
 import { Code, CopyButton, Install } from './Code'
 import { demos, snippet, type Example } from './snippets'
 import { Reference } from './Reference'
 
-export function Demo({ mode }: { mode: 'hero' | Example }) {
+const FiltersDemo = lazy(() => import('./FiltersDemo'))
+
+export function Demo({ mode }: { mode: 'hero' | Exclude<Example, 'anchored'> }) {
   const trigger = useId()
   const dialog = useId()
   const [open, onOpenChange] = useState(false)
@@ -20,8 +22,7 @@ export function Demo({ mode }: { mode: 'hero' | Example }) {
     </AnimatedButton>
     <AnimatedDialog id={dialog} triggerId={trigger} {...state}
       title={hero ? 'Share AnimatedDialog' : info.title}
-      position={mode === 'anchored' ? 'anchored' : 'centered'}
-      preferredDirection="down" dismissableMask
+      dismissableMask
       className={custom ? 'art' : undefined}
       content={custom ? ({ close }) => <>
         <img src="/valley.jpg" alt="Blue mountain ranges" width={2172} height={724} loading="lazy" />
@@ -40,7 +41,7 @@ export function Demo({ mode }: { mode: 'hero' | Example }) {
 
 export const examples = [
   ['centered', 'Centered', 'Open a dialog in the middle of the viewport. Press Escape or click the backdrop to close it.'],
-  ['anchored', 'Anchored', 'Keep the panel next to its button. It opens below when space allows and adjusts near the viewport edge.'],
+  ['anchored', 'Anchored', 'The Filters button expands to the left when space allows. Use the checkboxes to filter by status.'],
   ['custom', 'Custom content', 'Replace the entire panel and wire up your own close button. Use your own image in place of /valley.jpg.'],
 ] as const
 
@@ -63,7 +64,9 @@ export function Examples({ vue }: { vue: boolean }) {
     <h2>{heading}</h2>
     <p>{intro}</p>
     <div className="example">
-      <div className="preview"><Demo mode={mode}/></div>
+      <div className="preview">
+        {mode === 'anchored' ? <Suspense fallback={null}><FiltersDemo/></Suspense> : <Demo mode={mode}/>}
+      </div>
       <details>
         <summary><CodeXml size={17}/> View code <ChevronDown size={16}/></summary>
         <Code language={vue ? 'vue' : 'tsx'} source={snippet(vue, mode)}/>

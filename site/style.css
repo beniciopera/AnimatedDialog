@@ -1,3 +1,24 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source("./");
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --color-background: var(--page);
+  --color-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--page);
+  --color-secondary: var(--soft);
+  --color-secondary-foreground: var(--ink);
+  --color-muted-foreground: var(--secondary);
+  --color-muted: var(--hover);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--ink);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--accent);
+}
+
 @font-face {
   font-family: Geist;
   src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
@@ -18,8 +39,9 @@
   --line: #e6e7eb;
   --soft: #f7f8fa;
   --hover: #efeff3;
-  --blue: #2455e9;
-  --tint: #eef4ff;
+  --accent: #2455e9;
+  --accent-tint: #eef4ff;
+  --mark: #2656ff;
   --string: #007257;
   --keyword: #943aa5;
   --bar: 74px;
@@ -43,21 +65,30 @@
   --line: #2b2e36;
   --soft: #191b20;
   --hover: #24272d;
-  --blue: #84acff;
-  --tint: #1a2948;
+  --accent: #84acff;
+  --accent-tint: #1a2948;
   --string: #77d7b6;
   --keyword: #de97fd;
+}
+:root[data-framework=vue] {
+  --accent: #177653;
+  --accent-tint: #eaf7f0;
+  --mark: #41b883;
+}
+:root[data-framework=vue][data-theme=dark] {
+  --accent: #74d9a9;
+  --accent-tint: #163328;
 }
 * { box-sizing: border-box }
 body,h1,h2,h3,p,pre { margin: 0 }
 a { color: inherit; text-decoration: none }
-button, input { font: inherit; color: inherit; letter-spacing: inherit }
-button, summary { cursor: pointer; border: 0; padding: 0; background: none }
+:where(button, input) { font: inherit; color: inherit; letter-spacing: inherit }
+:where(button, summary) { cursor: pointer; border: 0; padding: 0; background: none }
 button,a,summary { transition: color .16s, background-color .16s, transform .16s var(--ease) }
 button:active { transform: scale(.97) }
 svg { flex: none; vertical-align: middle }
 .lucide { stroke-width: 1.8 }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
+:where(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px }
 .wrap { width: min(880px, 100% - 64px); margin-inline: auto }
 header { position: sticky; top: 0; z-index: 3; background: var(--page) }
 .toolbar, .pick, .options button, .icon, .section-title, .managers, .command, summary, footer, footer a, .action, .launch, .share {
@@ -66,6 +97,7 @@ header { position: sticky; top: 0; z-index: 3; background: var(--page) }
 }
 .toolbar { height: var(--bar); font-size: 14px; font-weight: 540 }
 .home { display: flex; padding: 4px 0 }
+.home-mark { width: 34px; aspect-ratio: 36 / 34; background: var(--mark); mask: url('/mark.svg') center / contain no-repeat }
 .slash { width: 1px; height: 23px; background: var(--line); transform: rotate(19deg); margin: 0 11px 0 21px }
 .picker { position: relative }
 .pick, .options button { gap: 8px; border-radius: 8px; padding: 8px 10px }
@@ -85,7 +117,7 @@ header { position: sticky; top: 0; z-index: 3; background: var(--page) }
 }
 @keyframes enter { from { opacity: 0; transform: scale(.96) translateY(-3px) } }
 .options button { width: 100% }
-.options .lucide { margin-left: auto; color: var(--blue) }
+.options .lucide { margin-left: auto; color: var(--accent) }
 .icon { position: relative; width: 34px; height: 34px; border-radius: 8px; justify-content: center; flex: none }
 .hero {
   display: grid;
@@ -151,7 +183,7 @@ h1 { font-size: clamp(38px, 7.6vw, 68px); font-weight: 645; line-height: 1.08; l
   inset: var(--inset) auto var(--inset) var(--inset);
   width: calc((100% - 2 * var(--inset) - 4 * var(--item-gap)) / 5);
   border-radius: 12px;
-  background: var(--tint);
+  background: var(--accent-tint);
   pointer-events: none;
   transition: transform .28s var(--ease), background-color .16s;
 }
@@ -178,7 +210,7 @@ h1 { font-size: clamp(38px, 7.6vw, 68px); font-weight: 645; line-height: 1.08; l
   width: 1px;
   background: var(--line);
 }
-.dock a[aria-current] { color: var(--blue) }
+.dock a[aria-current] { color: var(--accent) }
 .dock :is(a, button):focus-visible, pre:focus-visible { outline-offset: -2px }
 .dock :is(a, button) svg { transition: transform .2s var(--ease) }
 .dock :is(a, button):active svg { transform: scale(.88) }
@@ -220,7 +252,7 @@ h1 { font-size: clamp(38px, 7.6vw, 68px); font-weight: 645; line-height: 1.08; l
 .skill-content h2 { margin-top: 48px }
 .skill-content ul { padding-inline-start: 22px; color: var(--secondary); line-height: 1.65 }
 .skill-content li + li { margin-top: 8px }
-.skill-content :is(p, li) a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px }
+.skill-content :is(p, li) a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
 .page-index {
   position: sticky;
   top: var(--section-offset);
@@ -239,7 +271,7 @@ h1 { font-size: clamp(38px, 7.6vw, 68px); font-weight: 645; line-height: 1.08; l
   font-weight: 520;
   white-space: nowrap;
 }
-.page-index a[aria-current] { color: var(--blue); border-color: currentColor }
+.page-index a[aria-current] { color: var(--accent); border-color: currentColor }
 section { margin: 62px 0; scroll-margin-top: var(--section-offset) }
 h2 { font-size: 30px; letter-spacing: -.046em; line-height: 1.25; font-weight: 625 }
 h3 { font-size: 21px; letter-spacing: -.032em; margin-top: 32px; font-weight: 600 }
@@ -251,8 +283,8 @@ h3 { font-size: 21px; letter-spacing: -.032em; margin-top: 32px; font-weight: 60
   font-size: 12px;
   font-weight: 550;
   padding: 4px 9px;
-  color: var(--blue);
-  background: var(--tint);
+  color: var(--accent);
+  background: var(--accent-tint);
   border-radius: 99px;
   letter-spacing: -.01em;
 }
@@ -276,7 +308,7 @@ section > p, article > p, .animated-dialog p { color: var(--secondary); font-siz
 .command { gap: 12px; padding: 21px 18px; overflow-x: auto; white-space: nowrap }
 .command svg { color: var(--muted) }
 code { font: 14px/1.65 GeistMono, monospace; letter-spacing: -.025em }
-.command span, .token.tag, .token.function, .token.class-name, .token.selector { color: var(--blue) }
+.command span, .token.tag, .token.function, .token.class-name, .token.selector { color: var(--accent) }
 .token.string,.token.attr-value { color: var(--string) }
 .token.attr-name,.token.keyword,.token.property { color: var(--keyword) }
 .token.punctuation,.token.operator { color: var(--secondary) }
@@ -325,19 +357,19 @@ th,td { padding: 13px 16px; vertical-align: top }
 th { background: var(--soft); font-weight: 540; color: var(--ink) }
 td { border-top: 1px solid var(--line) }
 td:first-child { min-width: 180px }
-td:first-child code { color: var(--blue); font-size: 13px }
+td:first-child code { color: var(--accent); font-size: 13px }
 td:nth-child(2):not(:last-child) { min-width: 150px }
 td:last-child { min-width: 205px }
 td code { display: inline-block; margin-block: 1px }
 @media (hover: hover) {
-  footer a:hover { color: var(--blue) }
-  .page-index a:hover { color: var(--blue) }
+  footer a:hover { color: var(--accent) }
+  .page-index a:hover { color: var(--accent) }
   .dock :is(a, button):not([aria-current]):hover { background: var(--hover); color: var(--ink) }
   .dock :is(a, button):hover:not(:active) svg { transform: translateY(-2px) scale(1.1) }
   .icon:hover, .options button:hover, .pick:hover, summary:hover { background: var(--hover); color: var(--ink) }
   .launch:hover { background: color-mix(in srgb, var(--ink) 90%, var(--page)); transform: translateY(-1px) }
   .launch:active { transform: scale(.97) }
-  .action:hover { background: var(--blue) }
+  .action:hover { background: var(--accent) }
   .managers button:not(.icon):hover { color: var(--ink) }
 }
 @media (max-width: 840px) {
@@ -364,7 +396,7 @@ td code { display: inline-block; margin-block: 1px }
   :root { --bar: 62px; --dock-gap: max(12px, env(safe-area-inset-bottom)) }
   .wrap, .content-wrap { width: calc(100% - 36px) }
   .toolbar { font-size: 13px }
-  .home img { width: 30px; height: auto }
+  .home-mark { width: 30px }
   .slash { margin: 0 5px 0 13px }
   h1 { font-size: clamp(32px, 11.4vw, 58px) }
   .hero > p { max-width: 360px; margin: 13px auto 26px }
