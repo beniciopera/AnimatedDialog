@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { frameworks, pages, pagePath, pageTitle } from './routes'
 
 export default defineConfig({
+  // Keep the docs optimizer cache independent from the playground servers.
+  cacheDir: fileURLToPath(new URL('../node_modules/.vite-site', import.meta.url)),
   resolve: { alias: { '@': fileURLToPath(new URL('.', import.meta.url)) } },
   plugins: [
     react(),
