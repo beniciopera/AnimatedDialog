@@ -1,0 +1,35 @@
+{
+  "name": "animated-dialog-vue",
+  "version": "0.1.0",
+  "description": "A native dialog for Vue that morphs from its trigger.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beniciopera/AnimatedDialog.git",
+    "directory": "packages/vue"
+  },
+  "type": "module",
+  "files": ["dist"],
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": {
+      "types": "./dist/types/vue/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build --config ../../vite.config.ts --mode vue && vue-tsc -p tsconfig.json && node resolve-declarations.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "motion-dom": "~14.14.0",
+    "motion-utils": "~14.7.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}

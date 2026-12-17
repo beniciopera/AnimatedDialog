@@ -2,6 +2,17 @@
 
 A native dialog that morphs from a button into a centered or anchored panel. React and Vue share the same animation, positioning, and styles.
 
+## Install
+
+| Manager | React 18.2 or 19 | Vue 3.5+ |
+| --- | --- | --- |
+| npm | `npm install animated-dialog-react` | `npm install animated-dialog-vue` |
+| pnpm | `pnpm add animated-dialog-react` | `pnpm add animated-dialog-vue` |
+| Yarn | `yarn add animated-dialog-react` | `yarn add animated-dialog-vue` |
+| Bun | `bun add animated-dialog-react` | `bun add animated-dialog-vue` |
+
+Import the components and `style.css` from the package for your framework, as shown below.
+
 ## Work on the component
 
 ```sh
@@ -15,31 +26,21 @@ Each playground has a centered dialog, an anchored dialog, and a dialog with a r
 
 The shared browser code lives in `src/core/`. The framework adapters in `src/react/` and `src/vue/` connect controlled state and content to that engine. For visual changes shared by both adapters, edit `src/style.css`.
 
+The workspace builds Vue declarations against Vue 3.5.0 so they support the package's minimum Vue version.
+
 ```sh
 pnpm typecheck
+pnpm build
 pnpm exec playwright install chromium webkit
 pnpm test
 ```
-
-## Install a local build
-
-Run `npm pack` from this project to build `animated-dialog-0.1.0.tgz`. Copy the tarball into the consuming app and install it using your package manager.
-
-```sh
-npm install ./animated-dialog-0.1.0.tgz
-pnpm add ./animated-dialog-0.1.0.tgz
-yarn add animated-dialog@file:./animated-dialog-0.1.0.tgz
-bun add ./animated-dialog-0.1.0.tgz
-```
-
-The package supports React 18.2 and 19, or Vue 3.5+. Import the entry for your framework and load `animated-dialog/style.css` once in your app.
 
 ## React
 
 ```tsx
 import { useId, useState } from 'react'
-import { AnimatedButton, AnimatedDialog } from 'animated-dialog/react'
-import 'animated-dialog/style.css'
+import { AnimatedButton, AnimatedDialog } from 'animated-dialog-react'
+import 'animated-dialog-react/style.css'
 
 export function Details() {
   const id = useId()
@@ -77,8 +78,8 @@ Control `AnimatedDialog` with `open` and `onOpenChange` or with `visible` and `o
 ```vue
 <script setup lang="ts">
 import { ref, useId } from 'vue'
-import { AnimatedButton, AnimatedDialog } from 'animated-dialog/vue'
-import 'animated-dialog/style.css'
+import { AnimatedButton, AnimatedDialog } from 'animated-dialog-vue'
+import 'animated-dialog-vue/style.css'
 
 const id = useId()
 const triggerId = `${id}-trigger`
@@ -143,3 +144,21 @@ All token names in the table use the `--animated-dialog-` prefix.
 | Backdrop | `backdrop`, `backdrop-blur` |
 
 `header-border` styles the bottom separator. `footer-border` styles the top separator. Set `footer-display` to `flex` or `grid` to use `footer-gap`.
+
+## Publish to npm
+
+Each package has its own version in `packages/react/package.json` or `packages/vue/package.json`. From the repository root, install the workspace and preview both packages. Run `npm pack` in the corresponding directory to create a tarball that you can install in a local app.
+
+```sh
+pnpm install --frozen-lockfile
+(cd packages/react && npm pack --dry-run)
+(cd packages/vue && npm pack --dry-run)
+```
+
+Sign in with an npm account that has two-factor authentication enabled, then publish whichever package has a new version. Each command builds that package and publishes it with public access.
+
+```sh
+npm login
+(cd packages/react && npm publish)
+(cd packages/vue && npm publish)
+```

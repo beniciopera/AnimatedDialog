@@ -4,8 +4,6 @@
     "declaration": true,
     "emitDeclarationOnly": true,
     "rootDir": "src",
-    "outDir": "dist/types",
     "types": []
-  },
-  "include": ["src"]
+  }
 }
