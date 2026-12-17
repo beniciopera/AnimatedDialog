@@ -4,20 +4,14 @@ import { ListFilterIcon } from "lucide-react";
 import { AnimatedButton, AnimatedDialog } from "../src/react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@/components/ui/field";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
 
 const statuses = ["Open", "In progress", "Closed"];
 const dialogStyle = {
-  "--animated-dialog-width": "22rem",
+  "--animated-dialog-width": "20rem",
   "--animated-dialog-header-padding": "1.25rem 1.25rem 0",
   "--animated-dialog-body-padding": "0 1.25rem 1.25rem",
-  "--animated-dialog-section-gap": "1rem",
+  "--animated-dialog-section-gap": "0.75rem",
 } as CSSProperties;
 
 export default function FiltersDemo() {
@@ -60,56 +54,55 @@ export default function FiltersDemo() {
         style={dialogStyle}
       >
         <form
+          className="grid gap-4"
           onSubmit={(event) => {
             event.preventDefault();
             setApplied(draft);
             onOpenChange(false);
           }}
         >
-          <FieldGroup className="gap-5">
-            <FieldSet className="m-0 min-w-0 border-0 p-0">
-              <FieldLegend variant="label">Status</FieldLegend>
-              <FieldGroup className="gap-3">
-                {statuses.map((status, index) => {
-                  const id = `${dialog}-status-${index}`;
-                  return (
-                    <Field key={status} orientation="horizontal">
-                      <Checkbox
-                        id={id}
-                        aria-labelledby={id + "-label"}
-                        checked={draft.includes(status)}
-                        onCheckedChange={(checked) =>
-                          setDraft((current) =>
-                            checked
-                              ? [...current, status]
-                              : current.filter((value) => value !== status),
-                          )
-                        }
-                      />
-                      <FieldLabel
-                        id={id + "-label"}
-                        htmlFor={id}
-                        className="cursor-pointer"
-                      >
-                        {status}
-                      </FieldLabel>
-                    </Field>
-                  );
-                })}
-              </FieldGroup>
-            </FieldSet>
-            <div className="flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={draft.length === 0}
-                onClick={() => setDraft([])}
-              >
-                Reset
-              </Button>
-              <Button type="submit">Apply filters</Button>
+          <FieldSet className="m-0 min-w-0 border-0 p-0">
+            <FieldLegend variant="label" className="px-0">
+              Status
+            </FieldLegend>
+            <div className="grid gap-2">
+              {statuses.map((status, index) => {
+                const id = `${dialog}-status-${index}`;
+                return (
+                  <label
+                    key={status}
+                    htmlFor={id}
+                    className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg bg-secondary/60 px-3 text-sm font-medium transition-colors select-none hover:bg-muted has-[[aria-checked=true]]:border-primary/30 has-[[aria-checked=true]]:bg-primary/10"
+                  >
+                    <Checkbox
+                      id={id}
+                      aria-labelledby={id + "-label"}
+                      checked={draft.includes(status)}
+                      onCheckedChange={(checked) =>
+                        setDraft((current) =>
+                          checked
+                            ? [...current, status]
+                            : current.filter((value) => value !== status),
+                        )
+                      }
+                    />
+                    <span id={id + "-label"}>{status}</span>
+                  </label>
+                );
+              })}
             </div>
-          </FieldGroup>
+          </FieldSet>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={draft.length === 0}
+              onClick={() => setDraft([])}
+            >
+              Reset
+            </Button>
+            <Button type="submit">Apply filters</Button>
+          </div>
         </form>
       </AnimatedDialog>
     </>
