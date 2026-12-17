@@ -4,6 +4,7 @@ import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
 import 'prismjs/components/prism-typescript'
 import 'prismjs/components/prism-tsx'
+import 'prismjs/components/prism-bash'
 
 export function CopyButton({ value, link = false }: { value: string; link?: boolean }) {
   const [status, setStatus] = useState<'idle' | 'success' | 'failed'>('idle')
@@ -26,7 +27,7 @@ export function CopyButton({ value, link = false }: { value: string; link?: bool
   </button>
 }
 
-export function Code({ source, language }: { source: string; language: 'tsx' | 'vue' | 'css' }) {
+export function Code({ source, language }: { source: string; language: 'tsx' | 'vue' | 'css' | 'bash' }) {
   const html = Prism.highlight(source, Prism.languages[language === 'vue' ? 'markup' : language], language)
   return <div className="code">
     <CopyButton value={source}/>

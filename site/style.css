@@ -133,9 +133,9 @@ h1 { font-size: clamp(38px, 7.6vw, 68px); font-weight: 645; line-height: 1.08; l
   bottom: var(--dock-gap);
   translate: -50% 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--item-gap);
-  width: min(336px, calc(100% - 24px));
+  width: min(414px, calc(100% - 24px));
   padding: var(--inset);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -149,13 +149,14 @@ h1 { font-size: clamp(38px, 7.6vw, 68px); font-weight: 645; line-height: 1.08; l
 .dock-indicator {
   position: absolute;
   inset: var(--inset) auto var(--inset) var(--inset);
-  width: calc((100% - 2 * var(--inset) - 3 * var(--item-gap)) / 4);
+  width: calc((100% - 2 * var(--inset) - 4 * var(--item-gap)) / 5);
   border-radius: 12px;
   background: var(--tint);
   pointer-events: none;
   transition: transform .28s var(--ease), background-color .16s;
 }
 .dock[data-page=examples] .dock-indicator { transform: translateX(calc(100% + var(--item-gap))) }
+.dock[data-page=skills] .dock-indicator { transform: translateX(calc(200% + 2 * var(--item-gap))) }
 .dock :is(a, button) {
   display: flex;
   align-items: center;
@@ -202,6 +203,24 @@ h1 { font-size: clamp(38px, 7.6vw, 68px); font-weight: 645; line-height: 1.08; l
 }
 .page-content { grid-column: 2; min-width: 0 }
 .page-content > section:first-child { margin-top: 0 }
+.skill-content { width: var(--reading-width); margin: 40px auto 64px }
+.skill-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  padding: 16px 18px;
+}
+.skill-file code { overflow-wrap: anywhere }
+.skill-file p { color: var(--secondary); font-size: 14px; line-height: 1.5; margin-top: 4px }
+.skill-content h2 { margin-top: 48px }
+.skill-content ul { padding-inline-start: 22px; color: var(--secondary); line-height: 1.65 }
+.skill-content li + li { margin-top: 8px }
+.skill-content :is(p, li) a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px }
 .page-index {
   position: sticky;
   top: var(--section-offset);
@@ -264,7 +283,7 @@ code { font: 14px/1.65 GeistMono, monospace; letter-spacing: -.025em }
 .code { position: relative }
 .code .copy { position: absolute; top: 10px; right: 10px; background: var(--soft) }
 pre { padding: 20px 54px 20px 20px; overflow: auto; tab-size: 2 }
-p code, td code { padding: 1px 4px; background: var(--soft); color: var(--ink); border-radius: 5px; font-size: .89em; overflow-wrap: anywhere }
+p code, td code, .skill-content li code { padding: 1px 4px; background: var(--soft); color: var(--ink); border-radius: 5px; font-size: .89em; overflow-wrap: anywhere }
 .preview { display: grid; place-items: center; min-height: 156px; background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 14px 14px }
 summary { list-style: none; padding: 14px 18px; gap: 8px; font-size: 14px; font-weight: 500; border-top: 1px solid var(--line) }
 summary::-webkit-details-marker { display: none }
@@ -358,6 +377,7 @@ td code { display: inline-block; margin-block: 1px }
   .command { padding: 17px 12px; gap: 7px }
   code { font-size: clamp(12px, 3.3vw, 14px) }
   pre { padding: 15px }
+  .skill-content pre { padding-inline-end: 54px }
   .code .copy { top: 5px; right: 5px }
   .animated-dialog { --animated-dialog-header-padding: 20px 20px 0; --animated-dialog-body-padding: 0 20px 20px }
   .share .action { padding: 0 12px }

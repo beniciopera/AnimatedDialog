@@ -1,14 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowUp, BookOpen, Check, ChevronDown, LayoutGrid, Moon, Sun } from 'lucide-react'
+import { ArrowUp, BookOpen, Check, ChevronDown, LayoutGrid, Moon, ScrollText, Sun } from 'lucide-react'
 import { FrameworkIcon, GitHub } from './Icons'
 import { Demo, Documentation, Examples, examples } from './Documentation'
-import { pagePath, readRoute, type Page, type Route } from './routes'
+import { pagePath, pageTitle, readRoute, type Page, type Route } from './routes'
 import '../src/style.css'
 import './style.css'
 
 const repository = 'https://github.com/beniciopera/AnimatedDialog'
+const Skill = lazy(() => import('./Skill'))
 type IndexEntry = { id: string; name: string }
 const docsIndex: IndexEntry[] = [
   { id: 'installation', name: 'Installation' },
@@ -129,6 +130,7 @@ function PageIndex({ entries }: { entries: IndexEntry[] }) {
 const dockPages = [
   { page: 'docs', label: 'Docs', Icon: BookOpen },
   { page: 'examples', label: 'Examples', Icon: LayoutGrid },
+  { page: 'skills', label: 'Skills', Icon: ScrollText },
 ] as const
 
 function Dock({ route, navigate }: { route: Route; navigate: (page: Page) => void }) {
@@ -157,7 +159,8 @@ function App() {
   const vue = route.framework === 'vue'
   const framework = vue ? 'Vue' : 'React'
   const docs = route.page === 'docs'
-  const entries = docs ? docsIndex : examplesIndex
+  const skills = route.page === 'skills'
+  const entries = skills ? undefined : docs ? docsIndex : examplesIndex
 
   function navigate(next: Route, focus = false) {
     const path = pagePath(next.framework, next.page) + location.search + next.hash
@@ -167,7 +170,7 @@ function App() {
   }
 
   function change(next: boolean) {
-    const id = activeSection(entries)
+    const id = entries && activeSection(entries)
     navigate({ ...route, framework: next ? 'vue' : 'react', hash: id ? '#' + id : '' })
   }
   useLayoutEffect(() => {
@@ -175,13 +178,13 @@ function App() {
     if (location.pathname !== path || location.hash !== route.hash) {
       history.replaceState(null, '', path + location.search + route.hash)
     }
-    document.title = docs ? `AnimatedDialog for ${framework}` : `Examples for ${framework} · AnimatedDialog`
+    document.title = pageTitle(route.framework, route.page)
     const section = document.getElementById(route.hash.slice(1))
     if (section) section.scrollIntoView()
     else window.scrollTo(0, 0)
     if (focusTitle.current) document.getElementById('page-title')?.focus({ preventScroll: true })
     focusTitle.current = false
-  }, [docs, framework, route])
+  }, [route])
   useEffect(() => {
     const sync = () => setRoute(readRoute())
     window.addEventListener('popstate', sync)
@@ -203,15 +206,19 @@ function App() {
         <p>A {framework} component that morphs a button into a native dialog.</p>
         <Demo mode="hero" />
       </div> : <div className="examples-intro">
-        <h1 id="page-title" tabIndex={-1}>Examples</h1>
-        <p>Try AnimatedDialog and explore the code for {framework}.</p>
+        <h1 id="page-title" tabIndex={-1}>{skills ? 'Skills' : 'Examples'}</h1>
+        <p>{skills
+          ? `Help your coding agent integrate and customize AnimatedDialog and AnimatedButton in ${framework}.`
+          : `Try AnimatedDialog and explore the code for ${framework}.`}</p>
       </div>}
-      <div className="page-layout">
+      {entries ? <div className="page-layout">
         <PageIndex entries={entries} />
         <div className="page-content">
           {docs ? <Documentation vue={vue}/> : <Examples vue={vue}/>}
         </div>
-      </div>
+      </div> : <Suspense fallback={<p className="skill-content" role="status">Loading skill…</p>}>
+        <Skill key={route.framework} framework={route.framework}/>
+      </Suspense>}
     </main>
     <footer className="wrap">
       <span>Built by <a href="https://github.com/beniciopera">Benicio Pera</a></span>
