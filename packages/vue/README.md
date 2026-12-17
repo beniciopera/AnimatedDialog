@@ -1,6 +1,6 @@
 # AnimatedDialog for Vue
 
-A native dialog that morphs from its trigger into a centered or anchored panel. Supports Vue 3.5 and newer within Vue 3.
+A high-performance native dialog for Vue, designed for smooth animations on low-end PCs. It morphs from its trigger into a centered or anchored panel. Supports Vue 3.5 and newer within Vue 3.
 
 ```sh
 npm install animated-dialog-vue

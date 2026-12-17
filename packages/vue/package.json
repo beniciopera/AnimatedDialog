@@ -1,7 +1,7 @@
 {
   "name": "animated-dialog-vue",
   "version": "0.1.0",
-  "description": "A native dialog for Vue that morphs from its trigger.",
+  "description": "A high-performance native dialog for Vue, designed for smooth animations on low-end PCs.",
   "license": "MIT",
   "repository": {
     "type": "git",

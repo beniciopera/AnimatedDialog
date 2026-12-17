@@ -1,6 +1,6 @@
 # AnimatedDialog for React
 
-A native dialog that morphs from its trigger into a centered or anchored panel. Supports React 18.2 and 19.
+A high-performance native dialog for React, designed for smooth animations on low-end PCs. It morphs from its trigger into a centered or anchored panel. Supports React 18.2 and 19.
 
 ```sh
 npm install animated-dialog-react

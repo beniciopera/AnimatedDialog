@@ -1,6 +1,6 @@
 # AnimatedDialog
 
-A native dialog that morphs from a button into a centered or anchored panel. React and Vue share the same animation, positioning, and styles.
+A high-performance native dialog for React and Vue, designed for smooth animations on low-end PCs. It morphs from a button into a centered or anchored panel and plays its transitions through the browser’s Web Animations API.
 
 ## Install
 

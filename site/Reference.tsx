@@ -242,6 +242,12 @@ export function Reference({ vue }: { vue: boolean }) {
             ],
           ]}
         />
+        <h3>Performance</h3>
+        <p>
+          AnimatedDialog prepares keyframes for each transition and plays them
+          through the browser’s Web Animations API. React and Vue handle dialog
+          state and content.
+        </p>
         <h3>Accessibility</h3>
         <p>
           The native dialog uses the standard title and description as

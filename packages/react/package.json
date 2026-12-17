@@ -1,7 +1,7 @@
 {
   "name": "animated-dialog-react",
   "version": "0.1.0",
-  "description": "A native dialog for React that morphs from its trigger.",
+  "description": "A high-performance native dialog for React, designed for smooth animations on low-end PCs.",
   "license": "MIT",
   "repository": {
     "type": "git",

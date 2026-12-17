@@ -206,7 +206,7 @@ function App() {
     <main className="wrap content-wrap">
       {docs ? <div className="hero">
         <h1 id="page-title" tabIndex={-1}>AnimatedDialog</h1>
-        <p>A {framework} component that morphs a button into a native dialog.</p>
+        <p>A high-performance native dialog for {framework}. Built for smooth animations on low-end PCs.</p>
         <Demo mode="hero" />
       </div> : <div className="examples-intro">
         <h1 id="page-title" tabIndex={-1}>{skills ? 'Skills' : 'Examples'}</h1>
