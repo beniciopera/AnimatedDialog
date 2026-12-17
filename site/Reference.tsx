@@ -268,6 +268,12 @@ export function Reference({ vue }: { vue: boolean }) {
         </p>
         <Table headings={["Area", "Variable suffixes"]} rows={tokens} />
         <p>
+          Backdrop blur can make dialog animations less smooth on low-end
+          computers. If you notice dropped frames, set{" "}
+          <code>--animated-dialog-backdrop-blur: none</code> to disable the blur
+          and keep the backdrop color.
+        </p>
+        <p>
           The dialog fits inside the viewport. Its body scrolls when space runs
           out, keeping the header and footer in reach.
         </p>
