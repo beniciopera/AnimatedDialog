@@ -69,15 +69,15 @@ function apply() {
             v-for="(status, index) in statuses"
             :key="status"
             :for="dialog + '-status-' + index"
-            class="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-secondary/60 px-3 text-sm font-medium transition-colors select-none hover:bg-muted has-[[aria-checked=true]]:border-primary/30 has-[[aria-checked=true]]:bg-primary/10"
+            class="flex min-h-11 cursor-pointer items-center justify-between gap-2.5 rounded-lg border border-border bg-secondary/60 px-3 text-sm font-medium transition-colors select-none hover:bg-muted has-[[aria-checked=true]]:border-primary/30 has-[[aria-checked=true]]:bg-primary/10"
           >
+            <span :id="dialog + '-status-' + index + '-label'">{{ status }}</span>
             <Checkbox
               :id="dialog + '-status-' + index"
               :aria-labelledby="dialog + '-status-' + index + '-label'"
               :model-value="draft.includes(status)"
               @update:model-value="setStatus(status, $event)"
             />
-            <span :id="dialog + '-status-' + index + '-label'">{{ status }}</span>
           </label>
         </div>
       </FieldSet>

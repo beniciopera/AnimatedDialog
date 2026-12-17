@@ -72,8 +72,9 @@ export default function FiltersDemo() {
                   <label
                     key={status}
                     htmlFor={id}
-                    className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg bg-secondary/60 px-3 text-sm font-medium transition-colors select-none hover:bg-muted has-[[aria-checked=true]]:border-primary/30 has-[[aria-checked=true]]:bg-primary/10"
+                    className="flex min-h-11 cursor-pointer items-center justify-between gap-2.5 rounded-lg bg-secondary/60 px-3 text-sm font-medium transition-colors select-none hover:bg-muted has-[[aria-checked=true]]:border-primary/30 has-[[aria-checked=true]]:bg-primary/10"
                   >
+                    <span id={id + "-label"}>{status}</span>
                     <Checkbox
                       id={id}
                       aria-labelledby={id + "-label"}
@@ -86,7 +87,6 @@ export default function FiltersDemo() {
                         )
                       }
                     />
-                    <span id={id + "-label"}>{status}</span>
                   </label>
                 );
               })}
@@ -101,7 +101,7 @@ export default function FiltersDemo() {
             >
               Reset
             </Button>
-            <Button type="submit">Apply filters</Button>
+            <Button type="submit">Apply</Button>
           </div>
         </form>
       </AnimatedDialog>
