@@ -30,6 +30,12 @@ export const examples = [
     content:
       "The trigger and the dialog share controlled state. The dialog measures the trigger by its ID.",
   },
+  {
+    id: "standalone",
+    name: "Without a trigger",
+    description: "A regular button opens the dialog by setting its open state.",
+    content: "The dialog opens instantly at the center of the viewport.",
+  },
 ] as const;
 
 export type Example = (typeof examples)[number];

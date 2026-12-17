@@ -15,6 +15,7 @@ function Scenario({ example, settings }: { example: Example; settings: Settings 
   const triggerId = `${example.id}-trigger`
   const dialogId = `${example.id}-dialog`
   const anchored = example.id === 'anchored'
+  const standalone = example.id === 'standalone'
 
   return (
     <section className="example" aria-labelledby={`${example.id}-name`}>
@@ -22,8 +23,8 @@ function Scenario({ example, settings }: { example: Example; settings: Settings 
         <h2 id={`${example.id}-name`}>{example.name}</h2>
         <p>{example.description}</p>
       </div>
-      {example.id === 'custom' ? (
-        <button className="demo-button" type="button" id={triggerId} aria-haspopup="dialog" aria-controls={dialogId} onClick={() => setOpen(true)}>
+      {example.id === 'custom' || standalone ? (
+        <button className="demo-button" type="button" id={standalone ? undefined : triggerId} aria-haspopup="dialog" aria-controls={dialogId} onClick={() => setOpen(true)}>
           Open
         </button>
       ) : (
@@ -36,7 +37,8 @@ function Scenario({ example, settings }: { example: Example; settings: Settings 
         {...(anchored ? { visible: open, onVisibleChange: setOpen } : { open, onOpenChange: setOpen })}
         className="example-dialog"
         id={dialogId}
-        triggerId={triggerId}
+        triggerId={standalone ? undefined : triggerId}
+        animated={!standalone}
         position={anchored ? 'anchored' : 'centered'}
         title={`${example.name} dialog`}
         footer={example.id !== 'custom' ? ({ close }) => <button type="button" onClick={close}>Done</button> : undefined}

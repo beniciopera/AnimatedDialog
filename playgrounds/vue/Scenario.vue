@@ -25,8 +25,8 @@ function setOpen(value: boolean) {
       <p>{{ example.description }}</p>
     </div>
     <button
-      v-if="example.id === 'custom'"
-      :id="`${example.id}-trigger`"
+      v-if="example.id === 'custom' || example.id === 'standalone'"
+      :id="example.id === 'custom' ? `${example.id}-trigger` : undefined"
       class="demo-button"
       type="button"
       aria-haspopup="dialog"
@@ -40,7 +40,8 @@ function setOpen(value: boolean) {
       :id="`${example.id}-dialog`"
       v-bind="example.id === 'anchored' ? { visible: open, 'onUpdate:visible': setOpen } : { open, 'onUpdate:open': setOpen }"
       class="example-dialog"
-      :trigger-id="`${example.id}-trigger`"
+      :trigger-id="example.id === 'standalone' ? undefined : `${example.id}-trigger`"
+      :animated="example.id !== 'standalone'"
       :position="example.id === 'anchored' ? 'anchored' : 'centered'"
       :header="example.id === 'anchored' ? `${example.name} dialog` : undefined"
       :preferred-direction="preferredDirection"

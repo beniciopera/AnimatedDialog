@@ -6,6 +6,8 @@
 @theme inline {
   --color-background: var(--page);
   --color-foreground: var(--ink);
+  --color-popover: var(--page);
+  --color-popover-foreground: var(--ink);
   --color-primary: var(--ink);
   --color-primary-foreground: var(--page);
   --color-secondary: var(--soft);
@@ -317,6 +319,7 @@ code { font: 14px/1.65 GeistMono, monospace; letter-spacing: -.025em }
 pre { padding: 20px 54px 20px 20px; overflow: auto; tab-size: 2 }
 p code, td code, .skill-content li code { padding: 1px 4px; background: var(--soft); color: var(--ink); border-radius: 5px; font-size: .89em; overflow-wrap: anywhere }
 .preview { display: grid; place-items: center; min-height: 156px; background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 14px 14px }
+.simple-dialog-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; padding: 16px }
 summary { list-style: none; padding: 14px 18px; gap: 8px; font-size: 14px; font-weight: 500; border-top: 1px solid var(--line) }
 summary::-webkit-details-marker { display: none }
 summary svg:last-child { margin-left: auto }

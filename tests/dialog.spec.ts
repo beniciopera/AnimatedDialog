@@ -424,6 +424,28 @@ test('opens without morphing when the trigger has no geometry', async ({ page })
   await expect(dialog).toBeHidden()
 })
 
+test('opens and closes instantly with a regular button and animations disabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const example = page.getByRole('region', { name: 'Without a trigger' })
+  const button = example.getByRole('button', { name: 'Open' })
+  const dialog = page.getByRole('dialog', { name: 'Without a trigger dialog' })
+  const element = page.locator('#standalone-dialog')
+
+  await expect(button).not.toHaveAttribute('id')
+  await expect(button).not.toHaveAttribute('data-animated-button')
+  await button.click()
+  await expect(dialog).toBeVisible()
+  expect(await element.evaluate(dialog => dialog.getAnimations({ subtree: true }).length)).toBe(0)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+
+  await button.click()
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  expect(await element.getAttribute('data-closing')).toBeNull()
+  await expect(dialog).toBeHidden()
+})
+
 test('uses the anchored layout without animations with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

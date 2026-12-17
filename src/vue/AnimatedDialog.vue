@@ -29,7 +29,8 @@ import { createDialogController } from '../core/dialog.js'
 import type { CloseAction, DialogPosition, PreferredDirection } from '../core/dialog.js'
 
 const props = withDefaults(defineProps<{
-  triggerId: string
+  triggerId?: string
+  animated?: boolean
   open?: boolean
   visible?: boolean
   position?: DialogPosition
@@ -43,6 +44,7 @@ const props = withDefaults(defineProps<{
   ariaLabelledby?: string
   ariaDescribedby?: string
 }>(), {
+  animated: true,
   open: undefined,
   visible: undefined,
   position: 'centered',
@@ -136,6 +138,7 @@ onMounted(() => {
     () => ({
       open: isOpen.value,
       triggerId: props.triggerId,
+      animated: props.animated,
       position: props.position,
       preferredDirection: props.preferredDirection,
       closeOnEscape: props.closeOnEscape,

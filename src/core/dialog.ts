@@ -37,7 +37,8 @@ export type CloseAction = { close: () => void }
 export type DialogOptions = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  triggerId: string
+  triggerId?: string
+  animated?: boolean
   position?: DialogPosition
   preferredDirection?: PreferredDirection
   closeOnEscape?: boolean
@@ -309,7 +310,10 @@ export function createDialogController({
       layer: panelLayer,
       panel,
       metrics: positionMetrics,
-      getTrigger: () => options ? element.ownerDocument.getElementById(options.triggerId) : null,
+      getTrigger: () => {
+        const triggerId = options?.triggerId
+        return triggerId ? element.ownerDocument.getElementById(triggerId) : null
+      },
       getPreferredDirection: () => options?.preferredDirection ?? 'auto',
     })
     function followScroll() {
@@ -445,7 +449,7 @@ export function createDialogController({
       else delete element.dataset.position
     }
 
-    if (motion.matches || typeof panelMotion.animate !== 'function') {
+    if (options.animated === false || motion.matches || typeof panelMotion.animate !== 'function') {
       clearAnimation()
       removeButtonVisual()
       restoreTrigger()
@@ -478,10 +482,10 @@ export function createDialogController({
       const previous = options
       options = next
       element.setAttribute('closedby', next.closeOnEscape === false ? 'none' : 'closerequest')
-      if (previous?.triggerId !== next.triggerId || previous.preferredDirection !== next.preferredDirection) {
+      if (previous?.triggerId !== next.triggerId || previous?.preferredDirection !== next.preferredDirection) {
         positioner?.invalidate()
       }
-      if (previous?.open !== next.open) sync()
+      if (previous?.open !== next.open || previous?.animated !== next.animated) sync()
     },
     destroy() {
       listeners.abort()

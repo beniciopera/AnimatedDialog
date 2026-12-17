@@ -22,7 +22,7 @@ pnpm dev:react
 pnpm dev:vue
 ```
 
-Each playground has a centered dialog, an anchored dialog, and a dialog with a regular button as its trigger. You can change the anchored direction and try Escape and backdrop dismissal.
+Each playground has a centered dialog, an anchored dialog, a custom trigger example, and a dialog opened by a regular button through state alone. You can change the anchored direction and try Escape and backdrop dismissal.
 
 The shared browser code lives in `src/core/`. The framework adapters in `src/react/` and `src/vue/` connect controlled state and content to that engine. For visual changes shared by both adapters, edit `src/style.css`.
 
@@ -107,7 +107,7 @@ Use the `title`, `description`, `actions`, and `close` slots to customize the st
 
 ## Behavior and styling
 
-- `AnimatedButton` wraps a single button. A custom button component should forward attributes and click events to its native button. Use `event.preventDefault()` in the click handler to cancel activation. For a standalone trigger, give your own button an ID and pass that ID to the dialog as `triggerId` in React or `trigger-id` in Vue. Update the controlled state from the trigger's click handler.
+- `AnimatedButton` wraps a single button. A custom button component should forward attributes and click events to its native button. Use `event.preventDefault()` in the click handler to cancel activation. With a regular button, update the controlled state from its click handler. Pass its ID as `triggerId` in React or `trigger-id` in Vue to animate from that button. Omit the ID for a fade, or set `animated={false}` in React or `:animated="false"` in Vue to open and close immediately.
 - The default position is `centered`. For `anchored`, use `preferredDirection` or `preferred-direction` to select `auto`, `left`, `right`, `up`, or `down`. The panel fits the viewport and can choose a different direction if space is limited.
 - Escape closes the dialog by default. Set `closeOnEscape` or `close-on-escape` to false to disable it. Set `dismissableMask` or `dismissable-mask` to enable backdrop dismissal. The page accepts input again when the exit animation starts. With reduced motion, the dialog opens and closes immediately.
 - A standard title and description are linked to the native dialog automatically. When a custom header renders its own title, use `aria-label` or `aria-labelledby` to name the dialog.

@@ -93,9 +93,9 @@ export function Reference({ vue }: { vue: boolean }) {
           ]}
         />
         <p>
-          You can also use a regular button. Give it a unique ID, pass that ID
-          to the dialog as <code>{vue ? "trigger-id" : "triggerId"}</code> and
-          set the open state on click.
+          You can also use a regular button and set the open state on click.
+          To animate from that button, pass its ID to the dialog as{" "}
+          <code>{vue ? "trigger-id" : "triggerId"}</code>.
         </p>
         <h3>AnimatedDialog</h3>
         <Table
@@ -104,8 +104,13 @@ export function Reference({ vue }: { vue: boolean }) {
             ["id", "string", "Match the ID passed to AnimatedButton."],
             [
               vue ? "trigger-id" : "triggerId",
-              "string · required",
-              "ID of the element the dialog expands from.",
+              "string",
+              "ID of the element the dialog expands from. Omit it to use a fade when animations are enabled.",
+            ],
+            [
+              "animated",
+              "boolean · true",
+              "Set to false to open and close immediately.",
             ],
             [
               "open",
