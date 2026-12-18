@@ -147,7 +147,11 @@ All token names in the table use the `--animated-dialog-` prefix.
 
 ## Publish to npm
 
-Each package has its own version in `packages/react/package.json` or `packages/vue/package.json`. From the repository root, install the workspace and preview both packages. Run `npm pack` in the corresponding directory to create a tarball that you can install in a local app.
+Publish a GitHub Release with a tag such as `v0.2.0`. [The publish workflow](.github/workflows/publish.yml) tests and builds both packages, sets their version from the release tag, and publishes them to npm through trusted publishing. Prerelease tags such as `v0.2.0-beta.1` are published under the `next` npm dist-tag. Stable releases use `latest`.
+
+Configure a GitHub Actions trusted publisher in the npm settings for both `animated-dialog-react` and `animated-dialog-vue` with owner `beniciopera`, repository `AnimatedDialog`, workflow filename `publish.yml`, and direct publishing enabled. No repository secret is required. See the [npm trusted publishing documentation](https://docs.npmjs.com/trusted-publishers/).
+
+To preview both packages locally before release, install the workspace and run `npm pack` in each package directory.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -155,10 +159,4 @@ pnpm install --frozen-lockfile
 (cd packages/vue && npm pack --dry-run)
 ```
 
-Sign in with an npm account that has two-factor authentication enabled, then publish whichever package has a new version. Each command builds that package and publishes it with public access.
-
-```sh
-npm login
-(cd packages/react && npm publish)
-(cd packages/vue && npm publish)
-```
+If one package fails to publish, rerun the failed job in GitHub Actions. Versions already present in the npm registry are skipped.
