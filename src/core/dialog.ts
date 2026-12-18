@@ -271,6 +271,9 @@ export function createDialogController({
     if (element.open) return
 
     clearExit()
+    const { scrollbarGutter } = getComputedStyle(document.documentElement)
+    element.toggleAttribute('data-reserve-gutter',
+      scrollbarGutter !== 'stable both-edges' && window.innerWidth > document.documentElement.clientWidth)
     element.showModal()
   }
 
@@ -298,13 +301,6 @@ export function createDialogController({
   }
 
   function trackPosition() {
-    if (positionMetrics) {
-      const { scrollbarGutter } = getComputedStyle(document.documentElement)
-      if (scrollbarGutter !== 'stable both-edges' && window.innerWidth > document.documentElement.clientWidth) {
-        element.setAttribute('data-reserve-gutter', '')
-      }
-    }
-
     const tracker = createAnchoredPosition({
       root: element,
       layer: panelLayer,

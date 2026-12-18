@@ -6,13 +6,12 @@
   opacity: 0 !important;
 }
 
-html:has(.animated-dialog:not([data-position='anchored']):modal, .animated-dialog[data-reserve-gutter]:modal) {
+html:has(.animated-dialog:modal) {
   overflow: hidden;
-  scrollbar-gutter: stable;
 }
 
-html:has(.animated-dialog[data-position='anchored']:modal) {
-  overflow: hidden;
+html:has(.animated-dialog[data-reserve-gutter]:modal) {
+  scrollbar-gutter: stable;
 }
 
 .animated-dialog {
