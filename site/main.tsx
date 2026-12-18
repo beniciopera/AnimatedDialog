@@ -196,7 +196,7 @@ function App() {
     <header>
       <div className="toolbar wrap">
         <a className="home" href={pagePath(route.framework, 'docs')} aria-label="AnimatedDialog home">
-          <span className="home-mark" aria-hidden="true"/>
+          <img src={`${import.meta.env.BASE_URL}mark.svg`} alt="" width={36} height={34} />
         </a>
         <span className="slash" />
         <FrameworkPicker vue={vue} change={change} />

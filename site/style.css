@@ -87,6 +87,7 @@ header { position: sticky; top: 0; z-index: 3; background: var(--page) }
 }
 .toolbar { height: var(--bar); font-size: 14px; font-weight: 540 }
 .home { display: flex; padding: 4px 0 }
+.home img { width: 34px; height: auto }
 .slash { width: 1px; height: 23px; background: var(--line); transform: rotate(19deg); margin: 0 11px 0 21px }
 .picker { position: relative }
 .pick, .options button { gap: 8px; border-radius: 8px; padding: 8px 10px }
@@ -385,7 +386,7 @@ td code { display: inline-block; margin-block: 1px }
   :root { --bar: 62px; --dock-gap: max(12px, env(safe-area-inset-bottom)) }
   .wrap, .content-wrap { width: calc(100% - 36px) }
   .toolbar { font-size: 13px }
-  .home img { width: 30px; height: auto }
+  .home img { width: 30px }
   .slash { margin: 0 5px 0 13px }
   h1 { font-size: clamp(32px, 11.4vw, 58px) }
   .hero > p { max-width: 360px; margin: 13px auto 26px }
