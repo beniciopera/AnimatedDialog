@@ -3,15 +3,41 @@ name: Publish to npm
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: GitHub release tag to retry
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: npm-release-${{ github.ref }}
+  group: npm-release-${{ github.event.release.tag_name || inputs.tag }}
   cancel-in-progress: false
 
 jobs:
+  webkit:
+    name: Test WebKit on macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install webkit
+      - run: pnpm test --project=react-webkit --project=vue-webkit
+
   prepare:
     name: Test and pack packages
     runs-on: ubuntu-latest
@@ -22,6 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
           persist-credentials: false
 
       - uses: pnpm/action-setup@v6
@@ -34,7 +61,7 @@ jobs:
       - name: Read release version
         id: release
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
           PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
           if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
@@ -56,8 +83,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test --project=react-chromium --project=vue-chromium
 
       - name: Build both packages at the release version
         env:
@@ -81,7 +108,7 @@ jobs:
 
   publish:
     name: Publish ${{ matrix.package }}
-    needs: prepare
+    needs: [prepare, webkit]
     runs-on: ubuntu-latest
     permissions:
       contents: read

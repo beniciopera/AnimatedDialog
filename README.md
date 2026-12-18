@@ -2,6 +2,8 @@
 
 A high-performance native dialog for React and Vue. It morphs from a button into a centered or anchored panel and plays its transitions through the browser’s Web Animations API.
 
+[React on npm](https://www.npmjs.com/package/animated-dialog-react) · [Vue on npm](https://www.npmjs.com/package/animated-dialog-vue)
+
 ## Install
 
 | Manager | React 18.2 or 19 | Vue 3.5+ |
@@ -12,6 +14,10 @@ A high-performance native dialog for React and Vue. It morphs from a button into
 | Bun | `bun add animated-dialog-react` | `bun add animated-dialog-vue` |
 
 Import the components and `style.css` from the package for your framework, as shown below.
+
+## Documentation site
+
+To deploy the documentation, import this repository into Vercel with the root directory set to the repository root. The `vercel.json` configuration installs the pnpm workspace, runs `pnpm build:site`, and serves the generated `site/dist` directory.
 
 ## Work on the component
 
@@ -159,4 +165,4 @@ pnpm install --frozen-lockfile
 (cd packages/vue && npm pack --dry-run)
 ```
 
-If one package fails to publish, rerun the failed job in GitHub Actions. Versions already present in the npm registry are skipped.
+If one package fails to publish, rerun the failed job in GitHub Actions. If the workflow itself needs a fix, use **Run workflow** and enter the existing release tag. Versions already present in the npm registry are skipped.

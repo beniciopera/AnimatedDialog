@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build:site",
+  "outputDirectory": "site/dist",
+  "rewrites": [
+    { "source": "/:framework(react|vue)", "destination": "/:framework/index.html" },
+    { "source": "/:framework(react|vue)/:page(examples|skills)", "destination": "/:framework/:page/index.html" }
+  ]
+}
