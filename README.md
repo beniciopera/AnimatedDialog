@@ -2,7 +2,7 @@
 
 A high-performance native dialog for React and Vue. It morphs from a button into a centered or anchored panel and plays its transitions through the browser’s Web Animations API.
 
-[React on npm](https://www.npmjs.com/package/animated-dialog-react) · [Vue on npm](https://www.npmjs.com/package/animated-dialog-vue)
+[Documentation](https://animated-dialog.vercel.app) · [React on npm](https://www.npmjs.com/package/animated-dialog-react) · [Vue on npm](https://www.npmjs.com/package/animated-dialog-vue)
 
 ## Install
 
