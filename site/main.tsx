@@ -158,6 +158,7 @@ function App() {
   const focusTitle = useRef(false)
   const vue = route.framework === 'vue'
   const framework = vue ? 'Vue' : 'React'
+  const mark = `${import.meta.env.BASE_URL}${vue ? 'mark-vue.svg' : 'mark.svg'}`
   const docs = route.page === 'docs'
   const skills = route.page === 'skills'
   const entries = skills ? undefined : docs ? docsIndex : examplesIndex
@@ -180,12 +181,13 @@ function App() {
     }
     document.documentElement.dataset.framework = route.framework
     document.title = pageTitle(route.framework, route.page)
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', mark)
     const section = document.getElementById(route.hash.slice(1))
     if (section) section.scrollIntoView()
     else window.scrollTo(0, 0)
     if (focusTitle.current) document.getElementById('page-title')?.focus({ preventScroll: true })
     focusTitle.current = false
-  }, [route])
+  }, [route, mark])
   useEffect(() => {
     const sync = () => setRoute(readRoute())
     window.addEventListener('popstate', sync)
@@ -196,7 +198,7 @@ function App() {
     <header>
       <div className="toolbar wrap">
         <a className="home" href={pagePath(route.framework, 'docs')} aria-label="AnimatedDialog home">
-          <img src={`${import.meta.env.BASE_URL}mark.svg`} alt="" width={36} height={34} />
+          <img src={mark} alt="" width={36} height={34} />
         </a>
         <span className="slash" />
         <FrameworkPicker vue={vue} change={change} />

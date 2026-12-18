@@ -39,8 +39,8 @@ export function Demo({
   return (
     <>
       {simple ? (
-        <div className="simple-dialog-controls">
-          <Field orientation="horizontal" className="w-auto">
+        <>
+          <Field orientation="horizontal" className="simple-dialog-controls w-auto">
             <FieldLabel htmlFor={animationId}>animated</FieldLabel>
             <Select
               items={animationOptions}
@@ -69,7 +69,7 @@ export function Demo({
           >
             {info.label}
           </button>
-        </div>
+        </>
       ) : (
         <AnimatedButton id={trigger} dialogId={dialog} {...state}>
           <button className={hero ? "launch" : "action"}>
