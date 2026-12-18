@@ -5,13 +5,13 @@ description: Install and integrate AnimatedDialog and AnimatedButton in Vue 3.5 
 
 ## Install
 
-Use `animated-dialog-vue` with Vue 3.5 or later. Once the package is available on npm, install it with your app's package manager.
+Use `animated-dialog-vue` with Vue 3.5 or later. Install it with your app's package manager.
 
 ```bash
 npm install animated-dialog-vue
 ```
 
-Before the npm release, clone [AnimatedDialog](https://github.com/beniciopera/AnimatedDialog) and run these commands from the repository root. `npm pack` runs the package build and prints the generated tarball filename.
+To build the package from source, clone [AnimatedDialog](https://github.com/beniciopera/AnimatedDialog) and run these commands from the repository root. `npm pack` runs the package build and prints the generated tarball filename.
 
 ```bash
 pnpm install --frozen-lockfile

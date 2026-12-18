@@ -274,19 +274,6 @@ section { margin: 62px 0; scroll-margin-top: var(--section-offset) }
 h2 { font-size: 30px; letter-spacing: -.046em; line-height: 1.25; font-weight: 625 }
 h3 { font-size: 21px; letter-spacing: -.032em; margin-top: 32px; font-weight: 600 }
 .section-title { gap: 13px; margin-bottom: 20px }
-.soon {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 550;
-  padding: 4px 9px;
-  color: var(--accent);
-  background: var(--tint);
-  border-radius: 99px;
-  letter-spacing: -.01em;
-}
-.soon::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50% }
 section > p, article > p, .animated-dialog p { color: var(--secondary); font-size: 16px; line-height: 1.65; margin: 14px 0 18px }
 #installation p { font-size: 14px }
 .terminal, .code, .example, .table-wrap { border-radius: 14px; border: 1px solid var(--line); overflow: hidden }

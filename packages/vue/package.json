@@ -1,7 +1,7 @@
 {
   "name": "animated-dialog-vue",
   "version": "0.1.0",
-  "description": "A high-performance native dialog for Vue.",
+  "description": "A high-performance animated native dialog for Vue.",
   "license": "MIT",
   "repository": {
     "type": "git",

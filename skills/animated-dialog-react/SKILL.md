@@ -5,13 +5,13 @@ description: Install and integrate AnimatedDialog and AnimatedButton in React 18
 
 ## Install
 
-Use `animated-dialog-react` with React 18.2 or 19. Once the package is available on npm, install it with your app's package manager.
+Use `animated-dialog-react` with React 18.2 or 19. Install it with your app's package manager.
 
 ```bash
 npm install animated-dialog-react
 ```
 
-Before the npm release, clone [AnimatedDialog](https://github.com/beniciopera/AnimatedDialog) and run these commands from the repository root. `npm pack` runs the package build and prints the generated tarball filename.
+To build the package from source, clone [AnimatedDialog](https://github.com/beniciopera/AnimatedDialog) and run these commands from the repository root. `npm pack` runs the package build and prints the generated tarball filename.
 
 ```bash
 pnpm install --frozen-lockfile

@@ -41,7 +41,7 @@ export function Install({ vue }: { vue: boolean }) {
   const [manager, setManager] = useState<keyof typeof managers>('npm')
   const pkg = vue ? 'animated-dialog-vue' : 'animated-dialog-react'
   return <section id="installation" tabIndex={-1}>
-    <div className="section-title"><h2>Installation</h2><span className="soon">Coming soon</span></div>
+    <div className="section-title"><h2>Installation</h2></div>
     <div className="terminal">
       <div className="managers" role="group" aria-label="Package manager">
         {(Object.keys(managers) as (keyof typeof managers)[]).map(m =>
@@ -50,6 +50,6 @@ export function Install({ vue }: { vue: boolean }) {
       </div>
       <div className="command"><Terminal size={17}/><code>{managers[manager]} <span>{pkg}</span></code></div>
     </div>
-    <p>Requires {vue ? 'Vue 3.5 or later' : 'React 18.2 or 19'}. The package will be available on npm soon.</p>
+    <p>Requires {vue ? 'Vue 3.5 or later' : 'React 18.2 or 19'}.</p>
   </section>
 }
