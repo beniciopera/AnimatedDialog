@@ -86,7 +86,7 @@ button,a,summary { transition: color .16s, background-color .16s, transform .16s
 button:active { transform: scale(.97) }
 svg { flex: none; vertical-align: middle }
 .lucide { stroke-width: 1.8 }
-:where(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px }
+:where(:focus-visible) { outline: none}
 .wrap { width: min(880px, 100% - 64px); margin-inline: auto }
 header { position: sticky; top: 0; z-index: 3; background: var(--page) }
 .toolbar, .pick, .options button, .icon, .section-title, .managers, .command, summary, footer, footer a, .action, .launch, .share {
