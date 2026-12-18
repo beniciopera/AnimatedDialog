@@ -4,6 +4,8 @@ A high-performance native dialog for React and Vue. It morphs from a button into
 
 [Documentation](https://animated-dialog.vercel.app) · [React on npm](https://www.npmjs.com/package/animated-dialog-react) · [Vue on npm](https://www.npmjs.com/package/animated-dialog-vue)
 
+![AnimatedDialog morphing from a button into a dialog](assets/demo.gif)
+
 ## Install
 
 | Manager | React 18.2 or 19 | Vue 3.5+ |
