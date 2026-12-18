@@ -51,9 +51,8 @@
 }
 
 .advanced-open-icon {
+  flex: none;
   color: var(--accent, currentColor);
-  font-size: 18px;
-  line-height: 1;
 }
 
 .animated-dialog.advanced-dialog {
