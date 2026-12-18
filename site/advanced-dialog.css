@@ -1,0 +1,123 @@
+.advanced-card {
+  display: block;
+  width: min(264px, calc(100% - 32px));
+  margin: 28px 16px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line, #8884);
+  border-radius: 16px;
+  background: var(--page, Canvas);
+  color: var(--ink, CanvasText);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 12px #00000012;
+  transition: border-color .16s, box-shadow .16s, transform .16s;
+}
+
+.advanced-card-content { display: block }
+
+.advanced-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+
+.advanced-card-caption, .advanced-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.advanced-card-caption { padding: 14px 16px }
+
+.advanced-title {
+  display: block;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 625;
+  line-height: 1.3;
+  letter-spacing: -.03em;
+}
+
+.advanced-card .advanced-meta, .advanced-dialog .advanced-meta {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--secondary, GrayText);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.advanced-open-icon {
+  color: var(--accent, currentColor);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.animated-dialog.advanced-dialog {
+  --animated-dialog-width: 440px;
+  --animated-dialog-radius: 21px;
+  --animated-dialog-panel-padding: 0;
+  --animated-dialog-surface: var(--page, Canvas);
+  --animated-dialog-text: var(--ink, CanvasText);
+}
+
+.advanced-dialog-content { padding: 22px }
+.advanced-dialog .advanced-title { font-size: 23px }
+
+.advanced-dialog .advanced-description {
+  margin: 18px 0;
+  color: var(--secondary, GrayText);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.advanced-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft, #8882);
+  color: var(--secondary, GrayText);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.advanced-itinerary {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.advanced-itinerary > div {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line, #8884);
+}
+
+.advanced-itinerary dt { color: var(--secondary, GrayText) }
+.advanced-itinerary dd { margin: 0; font-weight: 500 }
+
+@media (hover: hover) {
+  .advanced-card:hover {
+    border-color: var(--accent, #888);
+    box-shadow: 0 4px 16px #0000001a;
+  }
+
+  .advanced-close:hover { background: var(--hover, #8883) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advanced-card { transition: none }
+}

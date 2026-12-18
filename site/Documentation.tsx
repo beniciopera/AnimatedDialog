@@ -4,6 +4,8 @@ import { AnimatedButton, AnimatedDialog } from "../src/react";
 import { Code, CopyButton, Install } from "./Code";
 import { demos, snippet, type Example } from "./snippets";
 import { Reference } from "./Reference";
+import { AdvancedDemo } from "./AdvancedDemo";
+import advancedStyles from "./advanced-dialog.css?raw";
 import { Field, FieldLabel } from "./components/ui/field";
 import {
   Select,
@@ -23,7 +25,7 @@ const animationOptions = [
 export function Demo({
   mode,
 }: {
-  mode: "hero" | Exclude<Example, "anchored">;
+  mode: "hero" | Exclude<Example, "anchored" | "advanced">;
 }) {
   const trigger = useId();
   const dialog = useId();
@@ -155,6 +157,11 @@ export const examples = [
     "Simple dialog",
     "Open the dialog with a regular button and choose between a fade and an instant transition.",
   ],
+  [
+    "advanced",
+    "Advanced dialog",
+    "Wrap a card in a native button inside AnimatedButton. The entire card expands into a dialog with more details.",
+  ],
 ] as const;
 
 function ExamplePreview({ mode, vue }: { mode: Example; vue: boolean }) {
@@ -165,6 +172,8 @@ function ExamplePreview({ mode, vue }: { mode: Example; vue: boolean }) {
           <Suspense fallback={null}>
             <FiltersDemo />
           </Suspense>
+        ) : mode === "advanced" ? (
+          <AdvancedDemo />
         ) : (
           <Demo mode={mode} />
         )}
@@ -174,6 +183,12 @@ function ExamplePreview({ mode, vue }: { mode: Example; vue: boolean }) {
           <CodeXml size={17} /> View code <ChevronDown size={16} />
         </summary>
         <Code language={vue ? "vue" : "tsx"} source={snippet(vue, mode)} />
+        {mode === "advanced" && (
+          <>
+            <div className="example-code-label">advanced-dialog.css</div>
+            <Code language="css" source={advancedStyles.trimEnd()} />
+          </>
+        )}
       </details>
     </div>
   );
@@ -210,6 +225,12 @@ export function Documentation({ vue }: { vue: boolean }) {
           to choose between a fade and an instant transition.
         </p>
         <ExamplePreview mode="simple" vue={vue} />
+        <h3>Advanced dialog</h3>
+        <p>
+          Place a card inside the native button passed to <code>AnimatedButton</code>.
+          Its entire surface will expand into the connected dialog.
+        </p>
+        <ExamplePreview mode="advanced" vue={vue} />
       </section>
       <Reference vue={vue} />
     </>

@@ -1,7 +1,9 @@
 import filtersReactSource from './FiltersDemo.tsx?raw'
 import { filtersVueSnippet } from './filters-vue-snippet'
+import advancedReactSource from './AdvancedDemo.tsx?raw'
+import advancedVueSource from './AdvancedDemo.vue?raw'
 
-export type Example = 'centered' | 'anchored' | 'custom' | 'simple'
+export type Example = 'centered' | 'anchored' | 'custom' | 'simple' | 'advanced'
 
 export const demos = {
   centered: { label: 'Open dialog', title: 'Hello there', body: 'This dialog opens in the center of the screen.' },
@@ -10,6 +12,15 @@ export const demos = {
 }
 
 export function snippet(vue: boolean, example: Example) {
+  if (example === 'advanced') {
+    return (vue ? advancedVueSource.replace(
+      "from '../src/vue/index.js'",
+      "from 'animated-dialog-vue'\nimport 'animated-dialog-vue/style.css'",
+    ) : advancedReactSource.replace(
+      'from "../src/react";',
+      'from "animated-dialog-react";\nimport "animated-dialog-react/style.css";',
+    )).trimEnd()
+  }
   if (example === 'anchored') {
     return vue ? filtersVueSnippet : filtersReactSource.replace(
       'from "../src/react";',
