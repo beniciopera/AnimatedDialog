@@ -85,6 +85,13 @@ html:has(.animated-dialog[data-reserve-gutter]:modal) {
   min-height: 0;
 }
 
+/* Paint the surface on the motion layer so WebKit does not clip its shadow during blur. */
+.animated-dialog__layer > div {
+  border-radius: var(--animated-dialog-radius, 1.5rem);
+  background: var(--animated-dialog-surface, #fffdf4);
+  box-shadow: var(--animated-dialog-shadow, 0 10px 10px rgb(0 0 0 / 18%));
+}
+
 .animated-dialog__panel {
   display: flex;
   flex-direction: column;
@@ -93,8 +100,6 @@ html:has(.animated-dialog[data-reserve-gutter]:modal) {
   overflow: clip;
   border: var(--animated-dialog-border, none);
   border-radius: var(--animated-dialog-radius, 1.5rem);
-  background: var(--animated-dialog-surface, #fffdf4);
-  box-shadow: var(--animated-dialog-shadow, 0 10px 10px rgb(0 0 0 / 18%));
 }
 
 .animated-dialog__section {

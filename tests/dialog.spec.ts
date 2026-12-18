@@ -257,6 +257,48 @@ for (const position of ['centered', 'anchored']) {
   })
 }
 
+test('keeps the dialog shadow visible outside the panel during the mobile morph', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 })
+  await page.goto('/')
+  await page.addStyleTag({ content: 'html, body { background: white; }' })
+  const trigger = page.locator('#centered-trigger')
+  const dialog = page.locator('#centered-dialog')
+  await trigger.evaluate(element => { element.style.cssText = 'position: fixed; top: 100px; left: 140px' })
+  await dialog.evaluate(element => {
+    element.style.setProperty('--animated-dialog-backdrop', 'white')
+    element.style.setProperty('--animated-dialog-surface', 'white')
+    element.style.setProperty('--animated-dialog-shadow', '0 16px 12px black')
+    element.style.height = '180px'
+  })
+  await trigger.click()
+  const panel = dialog.locator('.animated-dialog__layer > div')
+  await dialog.evaluate(element => {
+    for (const animation of element.getAnimations({ subtree: true })) {
+      animation.pause()
+      animation.currentTime = Number(animation.effect!.getTiming().duration) * 0.3
+    }
+  })
+  await expect(panel).toHaveCSS('filter', /^blur\(/)
+
+  const box = (await panel.boundingBox())!
+  // Capture the composited viewport because clipping the screenshot changes WebKit's rendering.
+  const screenshot = await page.screenshot({ scale: 'css' })
+  const brightness = await page.evaluate(async ({ data, box }) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${data}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const x = Math.floor(box.x + box.width / 2)
+    const y = Math.ceil(box.y + box.height) + 8
+    return context.getImageData(x, y, 1, 1).data[0]
+  }, { data: screenshot.toString('base64'), box })
+  expect(brightness).toBeLessThan(180)
+})
+
 test('an anchored morph follows the visible button when its clipping changes during exit', async ({ page }) => {
   await page.goto('/')
   await page.locator('#anchored-trigger').evaluate(trigger => {
