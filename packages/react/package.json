@@ -1,7 +1,18 @@
 {
   "name": "animated-dialog-react",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "A high-performance animated native dialog for React.",
+  "keywords": [
+    "react",
+    "react-component",
+    "animated-dialog",
+    "dialog",
+    "modal",
+    "animation",
+    "native-dialog",
+    "web-animations-api",
+    "morphing"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

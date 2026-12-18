@@ -1,7 +1,19 @@
 {
   "name": "animated-dialog-vue",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "A high-performance animated native dialog for Vue.",
+  "keywords": [
+    "vue",
+    "vue3",
+    "vue-component",
+    "animated-dialog",
+    "dialog",
+    "modal",
+    "animation",
+    "native-dialog",
+    "web-animations-api",
+    "morphing"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
