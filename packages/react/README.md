@@ -1,6 +1,8 @@
 # AnimatedDialog for React
 
-![AnimatedDialog morphing from a button into a dialog](https://raw.githubusercontent.com/beniciopera/AnimatedDialog/master/assets/demo.gif)
+![AnimatedDialog showcase: advanced, centered, anchored, custom content, and simple dialogs](https://raw.githubusercontent.com/beniciopera/AnimatedDialog/master/assets/demo.gif)
+
+[Watch the full demo video (MP4)](https://raw.githubusercontent.com/beniciopera/AnimatedDialog/master/assets/promo/animated-dialog-showcase.mp4)
 
 A high-performance native dialog for React. It morphs from its trigger into a centered or anchored panel. Supports React 18.2 and 19.
 

@@ -4,7 +4,9 @@ A high-performance native dialog for React and Vue. It morphs from a button into
 
 [Documentation](https://animated-dialog.vercel.app) · [React on npm](https://www.npmjs.com/package/animated-dialog-react) · [Vue on npm](https://www.npmjs.com/package/animated-dialog-vue)
 
-![AnimatedDialog morphing from a button into a dialog](assets/demo.gif)
+![AnimatedDialog showcase: advanced, centered, anchored, custom content, and simple dialogs](assets/demo.gif)
+
+[Watch the full demo video (MP4)](assets/promo/animated-dialog-showcase.mp4)
 
 ## Install
 
