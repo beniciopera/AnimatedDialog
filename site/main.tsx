@@ -9,6 +9,7 @@ import '../src/style.css'
 import './style.css'
 
 const repository = 'https://github.com/beniciopera/AnimatedDialog'
+const DownloadCount = lazy(() => import('./DownloadCount'))
 const Skill = lazy(() => import('./Skill'))
 type IndexEntry = { id: string; name: string }
 const docsIndex: IndexEntry[] = [
@@ -202,6 +203,7 @@ function App() {
         </a>
         <span className="slash" />
         <FrameworkPicker vue={vue} change={change} />
+        <Suspense fallback={null}><DownloadCount /></Suspense>
       </div>
     </header>
     <Dock route={route} navigate={page => navigate({ ...route, page, hash: '' }, true)}/>

@@ -94,6 +94,20 @@ header { position: sticky; top: 0; z-index: 3; background: var(--page) }
   align-items: center;
 }
 .toolbar { height: var(--bar); font-size: 14px; font-weight: 540 }
+.download-count {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.download-count[aria-hidden=true] { visibility: hidden }
+.download-count number-flow-react {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .home { display: flex; padding: 4px 0 }
 .home img { width: 34px; height: auto }
 .slash { width: 1px; height: 23px; background: var(--line); transform: rotate(19deg); margin: 0 11px 0 21px }
@@ -406,6 +420,10 @@ td code { display: inline-block; margin-block: 1px }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important }
   button:active, .launch:hover, .dock :is(a, button) svg { transform: none !important }
+}
+@media (max-width: 350px) {
+  .download-count { flex-wrap: wrap; justify-content: flex-end; row-gap: 0; padding-left: 8px }
+  .download-count > svg { display: none }
 }
 .animated-dialog { text-align: left }
 .animated-dialog [data-slot=title] { font-size: 22px; font-weight: 610; letter-spacing: -.035em }
