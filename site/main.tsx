@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 import { ArrowUp, BookOpen, Check, ChevronDown, LayoutGrid, Moon, ScrollText, Sun } from 'lucide-react'
 import { FrameworkIcon, GitHub } from './Icons'
 import { Demo, Documentation, Examples, examples } from './Documentation'
@@ -163,6 +164,7 @@ function App() {
   const docs = route.page === 'docs'
   const skills = route.page === 'skills'
   const entries = skills ? undefined : docs ? docsIndex : examplesIndex
+  const analyticsPath = pagePath(route.framework, route.page)
 
   function navigate(next: Route, focus = false) {
     const path = pagePath(next.framework, next.page) + location.search + next.hash
@@ -232,6 +234,7 @@ function App() {
       <a href={repository + '/blob/HEAD/LICENSE'}>MIT License</a>
       <a href="#root">Back to top <ArrowUp size={14}/></a>
     </footer>
+    <Analytics route={analyticsPath} path={analyticsPath + location.search} />
   </>
 }
 
