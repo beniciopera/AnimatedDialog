@@ -234,7 +234,7 @@ function App() {
       <a href={repository + '/blob/HEAD/LICENSE'}>MIT License</a>
       <a href="#root">Back to top <ArrowUp size={14}/></a>
     </footer>
-    <Analytics route={analyticsPath} path={analyticsPath + location.search} />
+    <Analytics route={analyticsPath} path={analyticsPath} />
   </>
 }
 
