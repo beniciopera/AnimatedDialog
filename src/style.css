@@ -126,7 +126,7 @@ html:has(.animated-dialog[data-reserve-gutter]:modal) {
 }
 
 .animated-dialog__heading {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -161,6 +161,8 @@ html:has(.animated-dialog[data-reserve-gutter]:modal) {
 }
 
 .animated-dialog__close {
+  flex-shrink: 0;
+  align-self: flex-start;
   margin-inline-start: auto;
   inline-size: var(--animated-dialog-close-button-size, auto);
   block-size: var(--animated-dialog-close-button-size, auto);

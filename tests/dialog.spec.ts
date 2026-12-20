@@ -107,6 +107,34 @@ async function sampleMorph(dialog: Locator, activator: string, changeClip = fals
   }, { activator, changeClip })
 }
 
+test('keeps the close button beside a multiline dialog heading', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+
+  const dialog = page.locator('#centered-dialog')
+  const heading = dialog.locator('.animated-dialog__heading')
+  const close = dialog.getByRole('button', { name: 'Close dialog' })
+  await dialog.evaluate(element => { element.style.width = '26rem' })
+  await heading.evaluate(element => {
+    const description = document.createElement('p')
+    description.dataset.slot = 'description'
+    description.textContent = 'A native dialog that smoothly morphs from its trigger button.'
+    element.append(description)
+  })
+  await page.locator('#centered-trigger').click()
+
+  for (const width of [1100, 320]) {
+    await page.setViewportSize({ width, height: 850 })
+    const headingBox = (await heading.boundingBox())!
+    const closeBox = (await close.boundingBox())!
+    expect(Math.abs(closeBox.y - headingBox.y)).toBeLessThan(1)
+    expect(closeBox.x).toBeGreaterThan(headingBox.x + headingBox.width)
+  }
+
+  await close.click()
+  await expect(dialog).toBeHidden()
+})
+
 for (const position of ['centered', 'anchored']) {
   test(`sizes the ${position} panel using inline styles and a CSS class`, async ({ page }) => {
     await page.goto('/')
