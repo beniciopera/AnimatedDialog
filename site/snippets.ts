@@ -3,10 +3,11 @@ import { filtersVueSnippet } from './filters-vue-snippet'
 import advancedReactSource from './AdvancedDemo.tsx?raw'
 import advancedVueSource from './AdvancedDemo.vue?raw'
 
-export type Example = 'centered' | 'anchored' | 'custom' | 'simple' | 'advanced'
+export type Example = 'centered' | 'high-performance' | 'anchored' | 'custom' | 'simple' | 'advanced'
 
 export const demos = {
   centered: { label: 'Open dialog', title: 'Hello there', body: 'This dialog opens in the center of the screen.' },
+  'high-performance': { label: 'Open without blur', title: 'High performance dialog', body: 'Close the dialog to see it morph back into the button.' },
   custom: { label: 'View artwork', title: 'Valley in blue', body: 'A panoramic study of light and distance in a single color.' },
   simple: { label: 'View delivery details', title: 'Delivery details', body: 'Orders usually ship within two business days.' },
 }
@@ -33,6 +34,7 @@ export function snippet(vue: boolean, example: Example) {
   }
   const { label, title, body } = demos[example]
   const custom = example === 'custom'
+  const highPerformance = example === 'high-performance'
   const name = vue ? 'animated-dialog-vue' : 'animated-dialog-react'
   if (example === 'simple') {
     return vue ? `<script setup lang="ts">
@@ -126,7 +128,7 @@ const dialog = useId()
   <AnimatedDialog
     :id="dialog"
     :trigger-id="trigger"
-    v-model:open="open"
+    v-model:open="open"${highPerformance ? '\n    high-performance' : ''}
     ${custom ? 'aria-label' : 'header'}="${title}"
     dismissable-mask
   >
@@ -158,7 +160,7 @@ export function Example() {
       <AnimatedDialog
         id={dialog}
         triggerId={trigger}
-        {...state}
+        {...state}${highPerformance ? '\n        highPerformance' : ''}
         ${custom ? 'aria-label' : 'title'}="${title}"
         dismissableMask${custom ? `
         content={({ close }) => (

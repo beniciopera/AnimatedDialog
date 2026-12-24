@@ -86,6 +86,7 @@ export function Demo({
         {...state}
         title={hero ? "Share AnimatedDialog" : info.title}
         animated={!simple || animated}
+        highPerformance={mode === "high-performance"}
         dismissableMask={!simple}
         className={custom ? "art" : undefined}
         content={
@@ -141,6 +142,11 @@ export const examples = [
     "centered",
     "Centered",
     "Open a dialog in the middle of the viewport. Press Escape or click the backdrop to close it.",
+  ],
+  [
+    "high-performance",
+    "High performance",
+    "Keep the fade and movement while disabling blur on the dialog, animated button, and backdrop.",
   ],
   [
     "anchored",
