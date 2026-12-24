@@ -43,6 +43,10 @@ html:has(.animated-dialog[data-reserve-gutter]:modal) {
   backdrop-filter: var(--animated-dialog-backdrop-blur, none);
 }
 
+.animated-dialog[data-high-performance] > .animated-dialog__backdrop {
+  backdrop-filter: none;
+}
+
 .animated-dialog__button-layer {
   position: fixed;
   top: 0;

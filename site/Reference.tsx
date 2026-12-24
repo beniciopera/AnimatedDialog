@@ -113,6 +113,11 @@ export function Reference({ vue }: { vue: boolean }) {
               "Set to false to open and close immediately.",
             ],
             [
+              vue ? "high-performance" : "highPerformance",
+              "boolean · false",
+              "Disable blur on the panel, the animated trigger, and the backdrop while keeping fades and movement.",
+            ],
+            [
               "open",
               "boolean · false",
               "Controls visibility. Takes precedence over visible when both are set.",
@@ -279,9 +284,11 @@ export function Reference({ vue }: { vue: boolean }) {
         </p>
         <Table headings={["Area", "Variable suffixes"]} rows={tokens} />
         <p>
-          If you notice dropped frames with backdrop blur enabled, set{" "}
-          <code>--animated-dialog-backdrop-blur: none</code> to disable the blur
-          and keep the backdrop color.
+          Enable <code>{vue ? "high-performance" : "highPerformance"}</code>{" "}
+          on <code>AnimatedDialog</code> to skip transition blur and override any
+          configured backdrop blur. The backdrop still fades using its configured
+          color. To control backdrop blur independently, set{" "}
+          <code>--animated-dialog-backdrop-blur</code>.
         </p>
         <p>
           The dialog fits inside the viewport. Its body scrolls when space runs

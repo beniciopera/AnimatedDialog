@@ -6,6 +6,7 @@ import Scenario from './Scenario.vue'
 
 const dismissableMask = shallowRef(false)
 const closeOnEscape = shallowRef(true)
+const highPerformance = shallowRef(false)
 const preferredDirection = shallowRef<PreferredDirection>('auto')
 </script>
 
@@ -30,6 +31,10 @@ const preferredDirection = shallowRef<PreferredDirection>('auto')
         <input v-model="closeOnEscape" type="checkbox">
         Escape dismisses
       </label>
+      <label>
+        <input v-model="highPerformance" type="checkbox">
+        High performance
+      </label>
     </div>
     <Scenario
       v-for="example in examples"
@@ -38,6 +43,7 @@ const preferredDirection = shallowRef<PreferredDirection>('auto')
       :preferred-direction="preferredDirection"
       :dismissable-mask="dismissableMask"
       :close-on-escape="closeOnEscape"
+      :high-performance="highPerformance"
     />
   </main>
 </template>

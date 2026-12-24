@@ -64,7 +64,9 @@ The dialog also accepts `v-model:visible`. Use one binding on the dialog and kee
 - Style the native button with its own class. Apply a class to `AnimatedDialog` to set CSS tokens for its surface, radius, spacing, and backdrop. Set panel `width` and `height` with the `style` attribute or CSS. The dialog fits the viewport and scrolls its body when needed.
 - Use `#description`, `#actions`, and `#close` to customize the standard header. `#header` replaces the header and `#content` replaces the panel content. Use the scoped `close` callback in slots such as `#body`, `#footer`, `#header`, or `#content`.
 
-## Backdrop performance
+## Animation performance
+
+Set `high-performance` on `AnimatedDialog` if you need to disable blur in the transition and on the backdrop. The dialog keeps its fade and morph. This option defaults to `false`.
 
 The backdrop uses a translucent color and has blur disabled by default. Adding `backdrop-filter: blur(...)` makes the browser filter the page behind the dialog and can cause dropped frames, especially over large or moving backgrounds. Keep the translucent color and disable blur if you notice dropped frames. Scope the variables to the dialog with `class="delivery-dialog"`.
 

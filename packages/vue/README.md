@@ -16,3 +16,5 @@ import 'animated-dialog-vue/style.css'
 ```
 
 Bind `AnimatedButton` and `AnimatedDialog` to the same state with `v-model:open`. See the [Vue example and slots](https://github.com/beniciopera/AnimatedDialog#vue) for a complete setup.
+
+Add `high-performance` to `AnimatedDialog` to keep the opening and closing transitions while disabling blur on the panel, animated trigger, and backdrop. The prop defaults to `false`.

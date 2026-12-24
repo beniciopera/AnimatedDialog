@@ -58,7 +58,7 @@ function CloseButton({ button, close }: { button?: CloseElement; close: () => vo
 
 export function AnimatedDialog({
   open, onOpenChange, visible, onVisibleChange, showHeader = true, closable = true,
-  triggerId, animated, position, preferredDirection, closeOnEscape, dismissableMask,
+  triggerId, animated, highPerformance, position, preferredDirection, closeOnEscape, dismissableMask,
   children, content, header, title, description, actions, closeButton, body, footer, className, ...attrs
 }: AnimatedDialogProps) {
   const isOpen = open ?? visible ?? false
@@ -93,9 +93,9 @@ export function AnimatedDialog({
   }, [])
 
   useBrowserLayoutEffect(() => {
-    controller.current?.update({ open: isOpen, onOpenChange: changeVisibility, triggerId, animated, position, preferredDirection,
+    controller.current?.update({ open: isOpen, onOpenChange: changeVisibility, triggerId, animated, highPerformance, position, preferredDirection,
       closeOnEscape, dismissableMask })
-  }, [isOpen, changeVisibility, triggerId, animated, position, preferredDirection, closeOnEscape, dismissableMask])
+  }, [isOpen, changeVisibility, triggerId, animated, highPerformance, position, preferredDirection, closeOnEscape, dismissableMask])
 
   const id = useId()
   const titleId = `${id}-title`

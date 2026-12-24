@@ -39,6 +39,7 @@ export type DialogOptions = {
   onOpenChange: (open: boolean) => void
   triggerId?: string
   animated?: boolean
+  highPerformance?: boolean
   position?: DialogPosition
   preferredDirection?: PreferredDirection
   closeOnEscape?: boolean
@@ -374,12 +375,14 @@ export function createDialogController({
   }
 
   function startTransition(opening: boolean, measured?: DialogLayout) {
+    const highPerformance = options?.highPerformance === true
     const active = animation
     const time = active?.time() ?? 0
     const frame = active?.sample(time)
-    const previousPanel = frame && readAppearance(panelMotion, frame.panel.blur)
+    const previousPanel = frame && readAppearance(panelMotion, highPerformance ? 0 : frame.panel.blur)
     const previousBackdrop = frame && Number(getComputedStyle(backdrop).opacity)
-    const previousButton = buttonVisual && frame?.button && readAppearance(buttonVisual.element, frame.button.blur)
+    const previousButton = buttonVisual && frame?.button &&
+      readAppearance(buttonVisual.element, highPerformance ? 0 : frame.button.blur)
     if (active?.exit?.fade) {
       const fading = previousButton ?? previousPanel
       const fadeLayer = previousButton ? buttonLayer : panelLayer
@@ -406,7 +409,7 @@ export function createDialogController({
     const canContinue = active && active.timeline.travels === !!anchor &&
       (!anchor || !!active.timeline.button === !!button)
     const timeline = createTimeline(canContinue ? active.timeline.opening : opening, panelMotion, panelLayer,
-      backdrop, geometry, button)
+      backdrop, geometry, highPerformance, button)
     const start = canContinue ? Math.min(time, timeline.duration) : 0
     const buttonBounds = button && (anchor?.bounds ?? button.element.getBoundingClientRect())
     const previousTrigger = active?.timeline.geometry.trigger
@@ -438,6 +441,7 @@ export function createDialogController({
     if (!options) return
 
     const opening = options.open
+    const highPerformance = options.highPerformance === true
     if (opening && !element.open && !element.hasAttribute('data-closing')) {
       const anchored = options.position === 'anchored'
       positionMetrics = anchored ? metrics : null
@@ -457,7 +461,7 @@ export function createDialogController({
       } else closeModal()
       return
     }
-    if (element.open === opening) return
+    if (element.open === opening && (!animation || animation.timeline.highPerformance === highPerformance)) return
 
     positioner ??= trackPosition()
     startTransition(opening)
@@ -476,12 +480,15 @@ export function createDialogController({
   return {
     update(next: DialogOptions) {
       const previous = options
+      const highPerformance = next.highPerformance === true
       options = next
       element.setAttribute('closedby', next.closeOnEscape === false ? 'none' : 'closerequest')
+      element.toggleAttribute('data-high-performance', highPerformance)
       if (previous?.triggerId !== next.triggerId || previous?.preferredDirection !== next.preferredDirection) {
         positioner?.invalidate()
       }
-      if (previous?.open !== next.open || previous?.animated !== next.animated) sync()
+      if (previous?.open !== next.open || previous?.animated !== next.animated ||
+        (previous?.highPerformance === true) !== highPerformance) sync()
     },
     destroy() {
       listeners.abort()

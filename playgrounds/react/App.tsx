@@ -7,6 +7,7 @@ import type { Example } from '../examples.js'
 type Settings = {
   dismissableMask: boolean
   closeOnEscape: boolean
+  highPerformance: boolean
   preferredDirection: PreferredDirection
 }
 
@@ -52,8 +53,9 @@ function Scenario({ example, settings }: { example: Example; settings: Settings 
 export function App() {
   const [dismissableMask, setDismissableMask] = useState(false)
   const [closeOnEscape, setCloseOnEscape] = useState(true)
+  const [highPerformance, setHighPerformance] = useState(false)
   const [preferredDirection, setPreferredDirection] = useState<PreferredDirection>('auto')
-  const settings = { dismissableMask, closeOnEscape, preferredDirection }
+  const settings = { dismissableMask, closeOnEscape, highPerformance, preferredDirection }
 
   return (
     <main>
@@ -75,6 +77,10 @@ export function App() {
         <label>
           <input type="checkbox" checked={closeOnEscape} onChange={(event) => setCloseOnEscape(event.currentTarget.checked)} />
           Escape dismisses
+        </label>
+        <label>
+          <input type="checkbox" checked={highPerformance} onChange={(event) => setHighPerformance(event.currentTarget.checked)} />
+          High performance
         </label>
       </div>
       {examples.map(example => <Scenario key={example.id} example={example} settings={settings} />)}

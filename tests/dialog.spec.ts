@@ -42,6 +42,8 @@ async function sampleMorph(dialog: Locator, activator: string, changeClip = fals
     const text = document.createRange()
     text.selectNodeContents(content)
     const animations = [...panelLayer.getAnimations(), ...panel.getAnimations(), ...button.getAnimations({ subtree: true })]
+    const hasFilterKeyframes = animations.some(animation =>
+      (animation.effect as KeyframeEffect).getKeyframes().some(frame => 'filter' in frame))
     const positions = animations.map(animation => animation.currentTime)
     for (const animation of animations) animation.pause()
 
@@ -90,7 +92,7 @@ async function sampleMorph(dialog: Locator, activator: string, changeClip = fals
             buttonBlur: blurRadius(getComputedStyle(content)),
           }
           seek(0.999)
-          return { start, earlyPanel, overlap, end: visibleBox(button), beforeClipChange }
+          return { start, earlyPanel, overlap, end: visibleBox(button), beforeClipChange, hasFilterKeyframes }
         }
       }
       throw new Error('The button and panel never reached the middle of the crossfade')
@@ -284,6 +286,67 @@ for (const position of ['centered', 'anchored']) {
     await expect(dialog).not.toHaveAttribute('data-closing')
   })
 }
+
+test('high performance keeps the morph and fade without animating blur', async ({ page }) => {
+  await page.goto('/')
+  const dialog = page.locator('#centered-dialog')
+  const backdrop = dialog.locator('.animated-dialog__backdrop')
+  await dialog.evaluate(element => element.style.setProperty('--animated-dialog-backdrop-blur', 'blur(8px)'))
+  await expect(backdrop).toHaveCSS('backdrop-filter', 'blur(8px)')
+  await page.getByLabel('High performance').check()
+  await expect(backdrop).toHaveCSS('backdrop-filter', 'none')
+
+  const opening = await sampleMorph(dialog, '#centered-trigger')
+  expect(opening.hasFilterKeyframes).toBe(false)
+  expect(opening.overlap.button.width).toBeGreaterThan(opening.start.width)
+  expectSameBox(opening.overlap.button, opening.overlap.panel)
+  await expect(dialog.locator('.animated-dialog__button-layer > div')).toHaveCount(0)
+
+  const closing = await sampleMorph(dialog, '#centered-dialog .animated-dialog__close')
+  expect(closing.hasFilterKeyframes).toBe(false)
+  expectSameBox(closing.overlap.button, closing.overlap.panel)
+  expectSameBox(closing.end, opening.start)
+  await expect(dialog).toBeHidden()
+
+  await page.getByLabel('High performance').uncheck()
+  await expect(backdrop).toHaveCSS('backdrop-filter', 'blur(8px)')
+})
+
+test('can enable high performance mid-morph and reverse without restoring blur', async ({ page }) => {
+  await page.goto('/')
+  const dialog = page.locator('#centered-dialog')
+  const snapshots = await page.getByLabel('High performance').evaluate(async (control: HTMLInputElement) => {
+    const element = document.querySelector<HTMLDialogElement>('#centered-dialog')!
+    const trigger = document.querySelector<HTMLButtonElement>('#centered-trigger')!
+    const close = element.querySelector<HTMLButtonElement>('.animated-dialog__close')!
+    const nextFrame = () => new Promise(requestAnimationFrame)
+    const animations = () => element.getAnimations({ subtree: true })
+    const hasFilter = () => animations().some(animation =>
+      (animation.effect as KeyframeEffect).getKeyframes().some(frame => 'filter' in frame))
+    trigger.click()
+    await nextFrame()
+    for (const animation of animations()) {
+      animation.pause()
+      animation.currentTime = 140
+    }
+    const initialFilter = hasFilter()
+
+    control.click()
+    await nextFrame()
+    const opening = { filter: hasFilter(), animating: animations().length > 0 }
+    close.click()
+    await nextFrame()
+    const closing = { filter: hasFilter(), animating: animations().length > 0 }
+    return { initialFilter, opening, closing }
+  })
+
+  expect(snapshots).toEqual({
+    initialFilter: true,
+    opening: { filter: false, animating: true },
+    closing: { filter: false, animating: true },
+  })
+  await expect(dialog).toBeHidden()
+})
 
 test('keeps the dialog shadow visible outside the panel during the mobile morph', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 720 })

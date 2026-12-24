@@ -9,6 +9,7 @@ const { example } = defineProps<{
   preferredDirection: PreferredDirection
   dismissableMask: boolean
   closeOnEscape: boolean
+  highPerformance: boolean
 }>()
 
 const open = shallowRef(false)
@@ -47,6 +48,7 @@ function setOpen(value: boolean) {
       :preferred-direction="preferredDirection"
       :dismissable-mask="dismissableMask"
       :close-on-escape="closeOnEscape"
+      :high-performance="highPerformance"
     >
       <template v-if="example.id !== 'anchored'" #title>{{ example.name }} dialog</template>
       <p>{{ example.content }}</p>

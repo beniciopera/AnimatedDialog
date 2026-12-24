@@ -70,7 +70,9 @@ In a React Server Components app, render the stateful example from a client comp
 - Style the native button with its own class. Apply a class to `AnimatedDialog` to set CSS tokens for its surface, radius, spacing, and backdrop. Set panel `width` and `height` with React's `style` prop or CSS. The dialog fits the viewport and scrolls its body when needed.
 - Use `description`, `actions`, and `closeButton` with the standard header. `header` replaces the header and `content` replaces the panel content. Pass a render function to `body`, `footer`, `header`, or `content` to use the supplied `close` callback.
 
-## Backdrop performance
+## Animation performance
+
+Set `highPerformance` on `AnimatedDialog` if you need to disable blur in the transition and on the backdrop. The dialog keeps its fade and morph. This option defaults to `false`.
 
 The backdrop uses a translucent color and has blur disabled by default. Adding `backdrop-filter: blur(...)` makes the browser filter the page behind the dialog and can cause dropped frames, especially over large or moving backgrounds. Keep the translucent color and disable blur if you notice dropped frames. Scope the variables to the dialog with `className="delivery-dialog"`.
 

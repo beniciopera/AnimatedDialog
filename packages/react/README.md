@@ -16,3 +16,5 @@ import 'animated-dialog-react/style.css'
 ```
 
 Pair `AnimatedButton` with `AnimatedDialog` using the same `open` state and `onOpenChange` callback. See the [React example and props](https://github.com/beniciopera/AnimatedDialog#react) for a complete setup.
+
+Add `highPerformance` to `AnimatedDialog` to keep the opening and closing transitions while disabling blur on the panel, animated trigger, and backdrop. The prop defaults to `false`.

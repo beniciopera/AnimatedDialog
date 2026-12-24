@@ -118,6 +118,7 @@ export type ButtonVisual = {
 };
 type DialogTimeline = {
   opening: boolean;
+  highPerformance: boolean;
   duration: number;
   travels: boolean;
   geometry: Geometry;
@@ -244,6 +245,7 @@ export function createTimeline(
   panelLayer: HTMLDivElement,
   mask: HTMLDivElement,
   geometry: Geometry,
+  highPerformance: boolean,
   button?: ButtonVisual,
 ): DialogTimeline {
   const trigger =
@@ -265,6 +267,7 @@ export function createTimeline(
 
   return {
     opening,
+    highPerformance,
     duration,
     travels: !!trigger,
     geometry,
@@ -275,7 +278,7 @@ export function createTimeline(
     sample(time) {
       const maskFade = progressAt(time, 0, maskDuration, quadraticInOut);
       const backdrop = maskOpacity * (opening ? maskFade : 1 - maskFade);
-      const exitBlur = opening
+      const exitBlur = opening || highPerformance
         ? 0
         : progressAt(time, 0, closingBlurEnd, closingBlurEase) * panelBlur;
       if (!trigger) {
@@ -297,7 +300,7 @@ export function createTimeline(
         opening ? progress : 1 - progress,
       );
       const crossfade = progressAt(time, fade.start, fade.end, quadraticInOut);
-      const surfaceBlur = opening
+      const surfaceBlur = opening && !highPerformance
         ? (1 - progressAt(time, focusStart, focusEnd, appearanceEase)) *
           panelBlur
         : exitBlur;
@@ -315,16 +318,16 @@ export function createTimeline(
       };
       if (!button) return { panel, backdrop };
 
-      const emphasis = opening
-        ? progressAt(time, 0, openingFade.end, cubicOut)
-        : 1 - crossfade;
+      const blur = highPerformance
+        ? 0
+        : buttonBlur * (opening ? progressAt(time, 0, openingFade.end, cubicOut) : 1 - crossfade);
       return {
         panel,
         backdrop,
         button: {
           pose: fitTo(trigger.bounds, silhouette, trigger.visible),
           opacity: opening ? 1 - crossfade : crossfade,
-          blur: emphasis * buttonBlur,
+          blur,
         },
       };
     },
@@ -485,9 +488,11 @@ export function playTimeline(
     const buttonFrames = frames.flatMap((frame) =>
       frame.button ? [frame.button] : [],
     );
-    const filter = buttonFrames.map((frame) =>
-      blurFilter(frame.blur, button.surface.style.filter || "none"),
-    );
+    const filter = timeline.highPerformance
+      ? undefined
+      : buttonFrames.map((frame) =>
+          blurFilter(frame.blur, button.surface.style.filter || "none"),
+        );
     effects.push(
       button.element.animate(
         {
@@ -497,7 +502,9 @@ export function playTimeline(
         },
         options,
       ),
-      button.surface.animate({ offset: offsets, filter }, options),
+    );
+    if (filter) effects.push(button.surface.animate({ offset: offsets, filter }, options));
+    effects.push(
       button.content.animate(
         {
           offset: offsets,
@@ -506,7 +513,7 @@ export function playTimeline(
             ({ pose }) =>
               `scale(${1 / (pose.scaleX || 1)}, ${1 / (pose.scaleY || 1)})`,
           ),
-          filter,
+          ...(filter ? { filter } : {}),
         },
         options,
       ),

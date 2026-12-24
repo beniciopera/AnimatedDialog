@@ -31,6 +31,7 @@ import type { CloseAction, DialogPosition, PreferredDirection } from '../core/di
 const props = withDefaults(defineProps<{
   triggerId?: string
   animated?: boolean
+  highPerformance?: boolean
   open?: boolean
   visible?: boolean
   position?: DialogPosition
@@ -139,6 +140,7 @@ onMounted(() => {
       open: isOpen.value,
       triggerId: props.triggerId,
       animated: props.animated,
+      highPerformance: props.highPerformance,
       position: props.position,
       preferredDirection: props.preferredDirection,
       closeOnEscape: props.closeOnEscape,
